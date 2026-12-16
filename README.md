@@ -94,8 +94,8 @@ lifty/
 - CSS y JavaScript en archivos externos: `lifty.css` (común), `tienda.css`, `admin.css` y
   `acceso.css`; `validacion.js` (reglas de formularios), `general.js` (comportamientos comunes)
   y un archivo por pantalla.
-- Código autoexplicativo con nombres descriptivos en español; solo se comenta lo que no se
-  entiende leyéndolo (reglas de negocio y seguridad).
+- Nombres descriptivos en español. Los JavaScript y los modelos llevan un comentario corto en
+  cada parte; en el resto solo se comenta lo importante (reglas de negocio y seguridad).
 
 ## Funcionalidades
 

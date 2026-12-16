@@ -32,6 +32,16 @@ Proyecto del curso **Ambiente Web Cliente Servidor** (SC-502).
 La conexión usa por defecto `127.0.0.1:3307`, usuario `root` y sin contraseña. Si su MySQL de
 XAMPP usa el puerto 3306, defina `DB_PORT=3306` en el archivo `.env` (ver Configuración).
 
+## Cómo correrlo con Docker
+
+```
+docker compose up -d
+```
+
+Abrir <http://localhost:8090/lifty>. Levanta PHP con Apache y su propia MySQL, y carga
+`lifty_bd.sql` en el primer arranque. Para reiniciar los datos: `docker compose down -v`.
+Si el puerto 8090 está ocupado, use la variable `WEB_PORT`.
+
 ## Usuarios de ejemplo
 
 | Rol | Correo | Contraseña |
@@ -59,6 +69,7 @@ lifty/
 └── View/
     ├── layoutExterno.php   Layout de las vistas de acceso
     ├── layoutInterno.php   Layout con menú lateral (según el rol)
+    ├── layoutTienda.php    Encabezado, pie y tarjetas de la tienda
     ├── Inicio/ Personal/ Catalogo/ Inventario/ Pedidos/ Reportes/
     ├── Template/           Plantillas de correo
     └── assets/             css y js propios; libs/ contiene la plantilla
@@ -69,7 +80,6 @@ lifty/
 - Carpetas: un módulo por carpeta en `View/`, con su `Controller/XController.php` y
   `Model/XModel.php`.
 - Funciones en PascalCase: `ConsultarUsuarioModel`, `RegistrarProductoModel`. Las del Model
-    ├── layoutTienda.php    Encabezado, pie y tarjetas de la tienda
   terminan en `Model`.
 - Procedimientos almacenados con prefijo `sp`, tablas con prefijo `t`, llave primaria
   `Consecutivo`, borrado lógico con la tabla `testado` (llave `ConsecutivoEstado`).

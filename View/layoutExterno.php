@@ -1,5 +1,6 @@
 <?php
 
+// Carga los estilos de las pantallas de acceso y registro
 function IncludeCSS($titulo = 'Lifty - Suplementos deportivos')
 {
     echo '
@@ -24,6 +25,7 @@ function MostrarLogo()
     echo '<a href="../Catalogo/catalog.php" class="auth-logo">LIFTY<span>.</span></a>';
 }
 
+// Dibuja las franjas de palabras que se mueven de fondo en las pantallas de acceso
 function MostrarArteAuth()
 {
     $filas = [
@@ -38,6 +40,7 @@ function MostrarArteAuth()
     $estilos = ['solido', 'contorno', 'ember', 'contorno', 'solido', 'ember', 'contorno'];
 
     echo '<div class="auth-filas" aria-hidden="true">';
+    // Por cada fila repite sus palabras para llenar todo el ancho, con velocidad y estilo distintos
     foreach ($filas as $posicion => $palabras) {
         $contenido = '';
         for ($repeticion = 0; $repeticion < 4; $repeticion++) {
@@ -50,6 +53,7 @@ function MostrarArteAuth()
     echo '</div>';
 }
 
+// Carga jQuery y las validaciones de los formularios de acceso
 function IncludeJS()
 {
     echo '

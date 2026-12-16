@@ -1,6 +1,7 @@
 <?php
 // Componentes de la tienda pública: tarjetas de producto, encabezado y pie de página
 
+// Sirve para imágenes guardadas en el proyecto o con dirección de internet
 function ImagenUrl($imagen)
 {
     if ($imagen == '') {
@@ -12,6 +13,7 @@ function ImagenUrl($imagen)
     return '../assets/img/productos/' . rawurlencode($imagen);
 }
 
+// Tarjeta que se usa para mostrar cada producto en la tienda
 function TarjetaProducto($producto)
 {
     $agotado = $producto['StockTotal'] <= 0 ? '<span class="agotado">Agotado</span>' : '';
@@ -30,6 +32,7 @@ function TarjetaProducto($producto)
         </a>';
 }
 
+// Muestra la foto del producto; si no tiene, pone su nombre y marca
 function ArteProducto($imagen, $categoria, $marca, $nombre)
 {
     if ($imagen != '') {
@@ -52,9 +55,11 @@ function Palabras($texto, $claseUltima = '', $clasePrimera = '')
     return $html;
 }
 
+// Escoge el ícono según el nombre de la categoría
 function IconoCategoria($nombre)
 {
     $iconos = ['suplement' => 'ti-pill', 'ropa' => 'ti-shirt', 'snack' => 'ti-cookie', 'bebida' => 'ti-bottle', 'accesorio' => 'ti-barbell'];
+    // Busca cuál palabra aparece en el nombre; si ninguna, usa un ícono general
     foreach ($iconos as $clave => $iconoClase) {
         if (stripos($nombre, $clave) !== false) {
             return $iconoClase;
@@ -63,6 +68,7 @@ function IconoCategoria($nombre)
     return 'ti-tag';
 }
 
+// Menú de la tienda, con las categorías que vienen de la base de datos
 function MostrarHeaderTienda()
 {
     $cantidad = EsCliente() ? count($_SESSION['Carrito'] ?? []) : 0;
@@ -70,6 +76,7 @@ function MostrarHeaderTienda()
     $categoriaActual = (int) ($_GET['categoria'] ?? 0);
 
     $enlaces = '';
+    // Arma un enlace por categoría (máximo cinco) y marca la que se está viendo
     foreach (array_slice(ConsultarFiltrosCategorias(), 0, 5) as $categoriaMenu) {
         $icono = IconoCategoria($categoriaMenu['Nombre']);
         $activo = ($enCatalogo && $categoriaActual == $categoriaMenu['Consecutivo']) ? ' active' : '';
@@ -128,6 +135,7 @@ function MostrarHeaderTienda()
     ';
 }
 
+// Pie de página de la tienda, con enlaces según quién haya iniciado sesión
 function MostrarFooterTienda()
 {
     $categorias = '';

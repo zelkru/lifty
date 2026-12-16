@@ -39,6 +39,7 @@ function IncludeCSS($titulo = 'Lifty - Suplementos deportivos')
     ';
 }
 
+// Barra de arriba: carrito y menú del usuario, o los botones para entrar
 function MostrarHeader()
 {
     if (UsaTienda()) {
@@ -114,6 +115,7 @@ function MostrarHeader()
     ';
 }
 
+// Arma una opción del menú lateral y marca la página en la que estamos
 function EnlaceMenu($destino, $icono, $texto, $nuevaPestana = false)
 {
     $actual = basename(dirname($_SERVER['SCRIPT_NAME'])) . '/' . basename($_SERVER['SCRIPT_NAME']);
@@ -123,6 +125,7 @@ function EnlaceMenu($destino, $icono, $texto, $nuevaPestana = false)
     return '<li><a class="nav-link' . $activo . '" href="' . $destino . '"' . $extra;
 }
 
+// Menú lateral: las opciones cambian según el rol
 function MostrarSidebar()
 {
     if (UsaTienda()) {
@@ -188,6 +191,7 @@ function MostrarFooter()
     ';
 }
 
+// Carga los JavaScript según si se ve la tienda o el panel
 function IncludeJS()
 {
     echo '

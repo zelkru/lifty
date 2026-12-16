@@ -1,7 +1,7 @@
 <?php
-// La base de las pantallas de inicio de sesión, registro y recuperación
+// Arma la base de las pantallas de inicio de sesión, registro y recuperación
 
-// Título y estilos de la página
+// Carga el título y los estilos de la página
 function IncludeCSS($titulo = 'Lifty - Suplementos deportivos')
 {
     echo '
@@ -21,13 +21,13 @@ function IncludeCSS($titulo = 'Lifty - Suplementos deportivos')
     ';
 }
 
-// El logo
+// Muestra el logo
 function MostrarLogo()
 {
     echo '<a href="../Catalogo/catalog.php" class="auth-logo">LIFTY<span>.</span></a>';
 }
 
-// El lado con las palabras que se mueven, hecho con CSS
+// Arma el panel de las palabras que se mueven
 function MostrarArteAuth()
 {
     $filas = [
@@ -54,7 +54,7 @@ function MostrarArteAuth()
     echo '</div>';
 }
 
-// Scripts de estas pantallas
+// Carga los scripts de estas pantallas
 function IncludeJS()
 {
     echo '

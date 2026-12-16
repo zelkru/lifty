@@ -5,7 +5,7 @@ include_once __DIR__ . '/ConfigController.php';
 
 // ---------- Consultas ----------
 
-// Productos para la tabla del inventario
+// Trae los productos para la tabla del inventario
 function ConsultarProductosAdmin()
 {
     return ConsultarProductosAdminModel();
@@ -17,25 +17,25 @@ function ConsultarProducto($consecutivo)
     return ConsultarProductoModel($consecutivo);
 }
 
-// Presentaciones de un producto
+// Trae las presentaciones de un producto
 function ConsultarVariantes($consecutivoProducto, $soloActivas = false)
 {
     return ConsultarVariantesModel($consecutivoProducto, $soloActivas ? 1 : 0);
 }
 
-// Categorías para las tablas y las listas
+// Trae las categorías para las tablas y las listas
 function ConsultarCategorias($soloActivas = false)
 {
     return ConsultarCategoriasModel($soloActivas ? 1 : 0);
 }
 
-// Marcas para las tablas y las listas
+// Trae las marcas para las tablas y las listas
 function ConsultarMarcas($soloActivas = false)
 {
     return ConsultarMarcasModel($soloActivas ? 1 : 0);
 }
 
-// Métodos de pago
+// Trae los métodos de pago
 function ConsultarMetodosPago($soloActivos = false)
 {
     return ConsultarMetodosPagoModel($soloActivos ? 1 : 0);
@@ -175,7 +175,7 @@ if (isset($_POST['btnActualizarVariante'])) {
 
 // ---------- Categorías, marcas y métodos de pago ----------
 
-// Sirve para guardar tanto categorías como marcas
+// Guarda categorías y marcas
 function GuardarMaestro($tipo, $registrar, $actualizar)
 {
     ValidarAccionAdmin();

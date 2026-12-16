@@ -3,7 +3,7 @@
 include_once __DIR__ . '/../Model/ReportesModel.php';
 include_once __DIR__ . '/ConfigController.php';
 
-// Totales del sistema
+// Trae los totales del sistema
 function ConsultarResumen()
 {
     return ConsultarResumenModel();
@@ -23,13 +23,13 @@ function ConsultarTarjetasResumen()
     ];
 }
 
-// Pedidos por estado
+// Trae cuántos pedidos hay en cada estado
 function ReportePedidosPorEstado()
 {
     return ReportePedidosPorEstadoModel();
 }
 
-// Productos con 5 unidades o menos
+// Trae los productos con 5 unidades o menos
 function ReporteStockBajo()
 {
     return ReporteStockBajoModel(UMBRAL_STOCK_BAJO);

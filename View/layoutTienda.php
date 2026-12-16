@@ -1,7 +1,7 @@
 <?php
 // Componentes de la tienda pública: tarjetas de producto, encabezado y pie de página
 
-// La imagen puede ser un enlace o un archivo del proyecto
+// Arma la ruta de la imagen, sea un enlace o un archivo
 function ImagenUrl($imagen)
 {
     if ($imagen == '') {
@@ -13,7 +13,7 @@ function ImagenUrl($imagen)
     return '../assets/img/productos/' . rawurlencode($imagen);
 }
 
-// La tarjeta de cada producto
+// Arma la tarjeta de cada producto
 function TarjetaProducto($producto)
 {
     $agotado = $producto['StockTotal'] <= 0 ? '<span class="agotado">Agotado</span>' : '';
@@ -32,7 +32,7 @@ function TarjetaProducto($producto)
         </a>';
 }
 
-// La foto del producto, o el nombre si no tiene foto
+// Muestra la foto del producto, o el nombre si no tiene
 function ArteProducto($imagen, $categoria, $marca, $nombre)
 {
     if ($imagen != '') {
@@ -55,7 +55,7 @@ function Palabras($texto, $claseUltima = '', $clasePrimera = '')
     return $html;
 }
 
-// El ícono de cada categoría
+// Escoge el ícono de cada categoría
 function IconoCategoria($nombre)
 {
     $iconos = ['suplement' => 'ti-pill', 'ropa' => 'ti-shirt', 'snack' => 'ti-cookie', 'bebida' => 'ti-bottle', 'accesorio' => 'ti-barbell'];
@@ -67,7 +67,7 @@ function IconoCategoria($nombre)
     return 'ti-tag';
 }
 
-// El menú de la tienda
+// Muestra el menú de la tienda
 function MostrarHeaderTienda()
 {
     $cantidad = EsCliente() ? count($_SESSION['Carrito'] ?? []) : 0;
@@ -133,7 +133,7 @@ function MostrarHeaderTienda()
     ';
 }
 
-// El pie de la tienda
+// Muestra el pie de la tienda
 function MostrarFooterTienda()
 {
     $categorias = '';

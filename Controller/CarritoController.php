@@ -33,13 +33,13 @@ function ConsultarCarrito()
     return ['Lineas' => $lineas, 'Subtotal' => $subtotal, 'Impuesto' => $impuesto, 'Envio' => $envio, 'Total' => $subtotal + $impuesto + $envio];
 }
 
-// Métodos de pago que se pueden usar
+// Trae los métodos de pago activos
 function ConsultarMetodosPagoActivos()
 {
     return ConsultarMetodosPagoModel(1);
 }
 
-// Direcciones del cliente
+// Trae las direcciones del cliente
 function ConsultarDireccionesCliente()
 {
     return ConsultarDireccionesModel($_SESSION['ConsecutivoUsuario']);
@@ -110,7 +110,7 @@ function ProcesarPagoPedido($consecutivoPedido)
 
 // ---------- Carrito ----------
 
-// Desde la pantalla del producto se responde sin recargar la página
+// Responde sin recargar si viene de la pantalla del producto
 function ResponderCarrito($mensaje, $tipo, $retorno)
 {
     if (LeerTexto('ajax') == '1') {
@@ -124,7 +124,7 @@ function ResponderCarrito($mensaje, $tipo, $retorno)
     Redirigir($retorno);
 }
 
-// Para agregar hay que ser cliente y que haya stock
+// Agrega al carrito, si es cliente y hay stock
 if (isset($_POST['btnAgregarCarrito'])) {
     $variante = LeerEntero('txtVariante');
     $cantidad = LeerEntero('txtCantidad');
@@ -185,7 +185,7 @@ if (isset($_POST['btnQuitarCarrito'])) {
 
 // ---------- Compra ----------
 
-// Al confirmar se revisa todo, se crea el pedido y se cobra
+// Confirma la compra: revisa todo, crea el pedido y lo cobra
 if (isset($_POST['btnConfirmarCompra'])) {
     ValidarCliente();
 
@@ -251,7 +251,7 @@ if (isset($_POST['btnConfirmarCompra'])) {
     Redirigir('order.php?id=' . $consecutivoPedido);
 }
 
-// Para pagar un pedido que quedó pendiente
+// Paga un pedido que quedó pendiente
 if (isset($_POST['btnPagarPedido'])) {
     ValidarCliente();
 

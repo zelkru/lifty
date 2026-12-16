@@ -1,5 +1,5 @@
 <?php
-// Lo que usa la tienda: inicio, catálogo y producto
+// Maneja el inicio, el catálogo y la pantalla de producto
 include_once __DIR__ . '/../Model/InventarioModel.php';
 include_once __DIR__ . '/ConfigController.php';
 
@@ -18,13 +18,13 @@ function ContarCatalogo($categoria, $marca, $busqueda)
     return ContarCatalogoModel($categoria, $marca, $busqueda);
 }
 
-// Categorías activas para el menú y los filtros
+// Trae las categorías activas para el menú y los filtros
 function ConsultarFiltrosCategorias()
 {
     return ConsultarCategoriasModel(1);
 }
 
-// Marcas activas para el filtro
+// Trae las marcas activas para el filtro
 function ConsultarFiltrosMarcas()
 {
     return ConsultarMarcasModel(1);
@@ -37,7 +37,7 @@ function ConsultarProductoPublico($consecutivo)
     return ($producto && $producto['Estado'] == 1 && $producto['Visible'] == 1) ? $producto : null;
 }
 
-// Presentaciones activas del producto
+// Trae las presentaciones activas del producto
 function ConsultarVariantesPublicas($consecutivoProducto)
 {
     return ConsultarVariantesModel($consecutivoProducto, 1);
@@ -90,7 +90,7 @@ function UrlCatalogo($cambios)
     return 'catalog.php' . (count($parametros) ? '?' . http_build_query($parametros) : '');
 }
 
-// En el inicio se muestran algunos productos de cada categoría
+// Trae algunos productos de cada categoría para el inicio
 function ConsultarSeccionesInicio()
 {
     $secciones = [];

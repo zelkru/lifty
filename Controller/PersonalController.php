@@ -9,31 +9,31 @@ ValidarSesion();
 
 // ---------- Consultas ----------
 
-// Datos de quien tiene la sesión
+// Trae los datos de quien tiene la sesión
 function ConsultarUsuario()
 {
     return ConsultarUsuarioModel($_SESSION['ConsecutivoUsuario']);
 }
 
-// Provincias para la lista
+// Trae las provincias para la lista
 function ConsultarProvincias()
 {
     return ConsultarProvinciasModel();
 }
 
-// Direcciones de quien tiene la sesión
+// Trae las direcciones de quien tiene la sesión
 function ConsultarDirecciones()
 {
     return ConsultarDireccionesModel($_SESSION['ConsecutivoUsuario']);
 }
 
-// Usuarios para la tabla
+// Trae los usuarios para la tabla
 function ConsultarUsuarios()
 {
     return ConsultarUsuariosModel();
 }
 
-// Roles para la lista
+// Trae los roles para la lista
 function ConsultarRoles()
 {
     return ConsultarRolesModel();
@@ -91,7 +91,7 @@ if (isset($_POST['btnCambiarDatosCuenta'])) {
     Redirigir('account.php');
 }
 
-// Para cambiar la contraseña hay que poner la actual
+// Cambia la contraseña, pidiendo la actual
 if (isset($_POST['btnCambiarContrasenna'])) {
     $contrasennaActual = $_POST['txtContrasennaActual'] ?? '';
     $contrasennaNueva = $_POST['txtContrasennaNueva'] ?? '';

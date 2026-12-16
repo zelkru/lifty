@@ -17,7 +17,7 @@ function ConsultarEstadosPedido()
     return $estados;
 }
 
-// Dice a cuáles estados puede pasar un pedido
+// Define a cuáles estados puede pasar un pedido
 function TransicionesPedido($estadoActual)
 {
     $transiciones = [
@@ -31,7 +31,7 @@ function TransicionesPedido($estadoActual)
     return array_values(array_intersect(ConsultarEstadosPedido(), $transiciones[$estadoActual] ?? []));
 }
 
-// El color de cada estado
+// Escoge el color de cada estado
 function ClaseEstadoPedido($estado)
 {
     $clases = ['Pendiente' => 'warning', 'Pagado' => 'info', 'Enviado' => 'primary', 'Entregado' => 'success', 'Cancelado' => 'danger'];
@@ -40,19 +40,19 @@ function ClaseEstadoPedido($estado)
 
 // ---------- Consultas ----------
 
-// Nombres de los métodos para el filtro
+// Trae los nombres de los métodos para el filtro
 function ConsultarNombresMetodosPago()
 {
     return array_column(ConsultarMetodosPagoModel(0), 'Nombre');
 }
 
-// El administrador ve todos y el cliente solo los suyos
+// Trae los pedidos: todos para el administrador, solo los propios para el cliente
 function ConsultarPedidos()
 {
     return ConsultarPedidosModel(EsAdministrador() ? 0 : $_SESSION['ConsecutivoUsuario']);
 }
 
-// El cliente puede filtrar sus pedidos por estado
+// Filtra por estado los pedidos del cliente
 function ConsultarPedidosPorEstado($estado)
 {
     $pedidos = ConsultarPedidos();
@@ -62,7 +62,7 @@ function ConsultarPedidosPorEstado($estado)
     return array_filter($pedidos, function ($pedidoActual) use ($estado) { return $pedidoActual['EstadoPedido'] == $estado; });
 }
 
-// Un cliente no puede ver el pedido de otro
+// Trae el pedido solo si es del cliente o si es administrador
 function ConsultarPedido($consecutivo)
 {
     $pedido = ConsultarPedidoModel($consecutivo);
@@ -73,7 +73,7 @@ function ConsultarPedido($consecutivo)
     return null;
 }
 
-// Productos del pedido
+// Trae los productos del pedido
 function ConsultarDetallePedido($consecutivo)
 {
     return ConsultarDetallePedidoModel($consecutivo);

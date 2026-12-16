@@ -1,12 +1,12 @@
 <?php
-// Lo que comparten todos los controladores
+// Funciones que usan todos los controladores
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as MailException;
 
 include_once __DIR__ . '/../Model/ConfigModel.php';
 include_once __DIR__ . '/../Model/PersonalModel.php';
 
-// Se inicia la sesión y se protege su cookie
+// Inicia la sesión y evita que JavaScript lea la cookie
 if (session_status() == PHP_SESSION_NONE) {
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
     session_start();
@@ -43,7 +43,7 @@ function MostrarMensaje()
     }
 }
 
-// Opciones Activo e Inactivo para las listas, traídas de la base
+// Llena las listas de Activo e Inactivo desde la base
 function OpcionesEstado()
 {
     foreach (ConsultarEstadosModel(0) as $estado) {
@@ -104,13 +104,13 @@ function EsCliente()
     return EstaAutenticado() && $_SESSION['ConsecutivoRol'] == ROL_CLIENTE;
 }
 
-// A cada rol lo manda a su página de inicio
+// Manda a cada rol a su página de inicio
 function PaginaInicioRol()
 {
     return EsAdministrador() ? '../Inicio/home.php' : '../Catalogo/home.php';
 }
 
-// Sin sesión no se puede entrar
+// Manda al inicio de sesión a quien no ha entrado
 function ValidarSesion()
 {
     if (!EstaAutenticado()) {
@@ -118,7 +118,7 @@ function ValidarSesion()
     }
 }
 
-// Páginas que son solo del administrador
+// Bloquea la página si no es administrador
 function ValidarAdmin()
 {
     ValidarSesion();
@@ -128,7 +128,7 @@ function ValidarAdmin()
     }
 }
 
-// Páginas que son solo del cliente
+// Bloquea la página si no es cliente
 function ValidarCliente()
 {
     ValidarSesion();
@@ -138,7 +138,7 @@ function ValidarCliente()
     }
 }
 
-// Acciones que solo puede hacer el administrador
+// Bloquea la acción si no es administrador
 function ValidarAccionAdmin()
 {
     if (!EsAdministrador()) {
@@ -147,7 +147,7 @@ function ValidarAccionAdmin()
     }
 }
 
-// Si inactivan al usuario o le cambian el rol, se nota apenas cambie de página
+// Revisa si al usuario lo inactivaron o le cambiaron el rol
 function SincronizarSesion()
 {
     $usuario = ConsultarUsuarioModel($_SESSION['ConsecutivoUsuario']);
@@ -182,7 +182,7 @@ function CampoCsrf()
     echo '<input type="hidden" name="tokenCsrf" value="' . $_SESSION['TokenCsrf'] . '">';
 }
 
-// Si el formulario no trae ese código, no se procesa
+// Descarta el formulario si no trae ese código
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && EstaAutenticado()) {
     $tokenRecibido = $_POST['tokenCsrf'] ?? '';
     $tokenSesion = $_SESSION['TokenCsrf'] ?? '';
@@ -206,7 +206,7 @@ function GenerarContrasennaTemporal()
         $resultado .= $caracteres[random_int(0, strlen($caracteres) - 1)];
     }
 
-    // Se asegura de que lleve letras y números
+    // Asegura que lleve letras y números
     return preg_match('/[A-Za-z]/', $resultado) && preg_match('/\d/', $resultado) ? $resultado : GenerarContrasennaTemporal();
 }
 

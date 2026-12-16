@@ -13,7 +13,7 @@ function ValidarContrasenna($contrasenna)
         && preg_match('/\d/', $contrasenna);
 }
 
-// Al registrarse se revisan los datos, se crea la cuenta y se manda la bienvenida
+// Registra: revisa los datos, crea la cuenta y manda la bienvenida
 if (isset($_POST['btnRegistro'])) {
     $nombre = LeerTexto('txtNombre');
     $apellido1 = LeerTexto('txtApellido1');
@@ -56,7 +56,7 @@ if (isset($_POST['btnRegistro'])) {
     }
 }
 
-// Al iniciar sesión se revisa la contraseña y se guardan los datos en la sesión
+// Inicia sesión: revisa la contraseña y guarda los datos en la sesión
 if (isset($_POST['btnInicioSesion'])) {
     $correoElectronico = strtolower(LeerTexto('txtCorreoElectronico'));
     $contrasenna = $_POST['txtContrasenna'] ?? '';
@@ -78,7 +78,7 @@ if (isset($_POST['btnInicioSesion'])) {
     $_POST['mensaje'] = 'Correo o contraseña incorrectos, o la cuenta está inactiva.';
 }
 
-// Para recuperar se manda una contraseña temporal. El aviso es el mismo exista o no el correo
+// Manda una contraseña temporal, sin revelar si el correo existe
 if (isset($_POST['btnRecuperarContrasenna'])) {
     $correoElectronico = strtolower(LeerTexto('txtCorreoElectronico'));
 

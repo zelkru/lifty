@@ -1,5 +1,5 @@
 <?php
-// La base de las demás pantallas
+// Arma la base de las demás pantallas
 include_once __DIR__ . '/../Controller/ConfigController.php';
 include_once __DIR__ . '/../Controller/CatalogoController.php';
 include_once __DIR__ . '/layoutTienda.php';
@@ -17,7 +17,7 @@ function UsaTienda()
     return !EsAdministrador() || basename(dirname($_SERVER['SCRIPT_NAME'])) == 'Catalogo';
 }
 
-// Título y estilos de la página
+// Carga el título y los estilos de la página
 function IncludeCSS($titulo = 'Lifty - Suplementos deportivos')
 {
     $tienda = UsaTienda()
@@ -41,7 +41,7 @@ function IncludeCSS($titulo = 'Lifty - Suplementos deportivos')
     ';
 }
 
-// La barra de arriba
+// Muestra la barra de arriba
 function MostrarHeader()
 {
     if (UsaTienda()) {
@@ -117,7 +117,7 @@ function MostrarHeader()
     ';
 }
 
-// Una opción del menú, marcada si es la página actual
+// Crea una opción del menú y marca la página actual
 function EnlaceMenu($destino, $icono, $texto, $nuevaPestana = false)
 {
     $actual = basename(dirname($_SERVER['SCRIPT_NAME'])) . '/' . basename($_SERVER['SCRIPT_NAME']);
@@ -127,7 +127,7 @@ function EnlaceMenu($destino, $icono, $texto, $nuevaPestana = false)
     return '<li><a class="nav-link' . $activo . '" href="' . $destino . '"' . $extra;
 }
 
-// El menú del lado
+// Muestra el menú del lado
 function MostrarSidebar()
 {
     if (UsaTienda()) {
@@ -175,7 +175,7 @@ function MostrarSidebar()
     ';
 }
 
-// El pie de página
+// Muestra el pie de página
 function MostrarFooter()
 {
     if (UsaTienda()) {
@@ -194,7 +194,7 @@ function MostrarFooter()
     ';
 }
 
-// Scripts: el panel usa tablas.js y la tienda usa tienda.js
+// Carga los scripts: tablas.js en el panel y tienda.js en la tienda
 function IncludeJS()
 {
     echo '

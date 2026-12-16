@@ -186,7 +186,7 @@ $direcciones = EsCliente() ? ConsultarDirecciones() : [];
     <?php } ?>
 
     <?php IncludeJS(); ?>
-    <script src="../assets/js/cuenta.js"></script>
+    <script src="../assets/js/direcciones.js"></script>
 
 </body>
 

@@ -7,9 +7,9 @@ ValidarSesion();
 $esAdmin = EsAdministrador();
 $estadoFiltro = $_GET['estado'] ?? '';
 $pedidos = ConsultarPedidosPorEstado($estadoFiltro);
-$estados = ESTADOS_PEDIDO;
-$iconoEstado = ['Pendiente' => 'ti-clock', 'Pagado' => 'ti-circle-check', 'Enviado' => 'ti-truck-delivery', 'Entregado' => 'ti-package', 'Cancelado' => 'ti-circle-x'];
-$metodos = array_values(array_unique(array_column($pedidos, 'NombreMetodoPago')));
+$estados = ConsultarEstadosPedido();
+$iconoEstado = ['Pagado' => 'ti-circle-check', 'Enviado' => 'ti-truck-delivery', 'Entregado' => 'ti-package', 'Cancelado' => 'ti-circle-x'];
+$metodos = ConsultarNombresMetodosPago();
 ?>
 
 <!DOCTYPE html>
@@ -105,7 +105,7 @@ $metodos = array_values(array_unique(array_column($pedidos, 'NombreMetodoPago'))
                                     <td class="text-end text-nowrap">
                                         <a href="order.php?id=<?php echo $pedido['Consecutivo']; ?>" class="btn btn-outline-secondary btn-sm"><i class="ti ti-eye"></i> Detalle</a>
                                         <?php if (count($siguientes) > 0) { ?>
-                                            <form action="" method="POST" class="d-inline-flex gap-1 m-0 align-middle">
+                                            <form data-confirm="¿Cambiar el estado de este pedido?" action="" method="POST" class="d-inline-flex gap-1 m-0 align-middle">
                                                 <?php CampoCsrf(); ?>
                                                 <input type="hidden" name="txtConsecutivo" value="<?php echo $pedido['Consecutivo']; ?>">
                                                 <select name="txtEstadoPedido" class="form-select form-select-sm select-auto" aria-label="Nuevo estado">

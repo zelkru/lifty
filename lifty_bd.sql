@@ -181,7 +181,7 @@ CREATE TABLE `tdetallepedido` (
 
 -- Datos de ejemplo
 
-INSERT INTO testado (Consecutivo, Nombre) VALUES (1,'Activo'),(2,'Inactivo'),(3,'Pendiente'),(4,'Pagado'),(5,'Enviado'),(6,'Entregado'),(7,'Cancelado');
+INSERT INTO testado (Consecutivo, Nombre) VALUES (1,'Activo'),(2,'Inactivo'),(4,'Pagado'),(5,'Enviado'),(6,'Entregado'),(7,'Cancelado');
 
 INSERT INTO tprovincia (Consecutivo, Nombre) VALUES (1,'San José'),(2,'Alajuela'),(3,'Cartago'),(4,'Heredia'),(5,'Guanacaste'),(6,'Puntarenas'),(7,'Limón');
 
@@ -310,9 +310,9 @@ INSERT INTO tpedido (ConsecutivoUsuario,ConsecutivoDireccion,ConsecutivoMetodoPa
 (2,1,2,4,DATE_SUB(DATE_SUB(NOW(), INTERVAL 3 DAY), INTERVAL 2 HOUR),36500.00,4745.00,2500.00,43745.00),
 (4,3,1,4,DATE_SUB(DATE_SUB(NOW(), INTERVAL 2 DAY), INTERVAL 5 HOUR),44900.00,5837.00,2500.00,53237.00),
 (5,4,2,4,DATE_SUB(DATE_SUB(NOW(), INTERVAL 1 DAY), INTERVAL 3 HOUR),50500.00,6565.00,2500.00,59565.00),
-(2,1,1,3,DATE_SUB(DATE_SUB(NOW(), INTERVAL 1 DAY), INTERVAL 1 HOUR),54500.00,7085.00,2500.00,64085.00),
-(2,1,2,3,DATE_SUB(DATE_SUB(NOW(), INTERVAL 0 DAY), INTERVAL 6 HOUR),39400.00,5122.00,2500.00,47022.00),
-(6,5,1,3,DATE_SUB(DATE_SUB(NOW(), INTERVAL 0 DAY), INTERVAL 3 HOUR),9800.00,1274.00,2500.00,13574.00),
+(2,1,1,4,DATE_SUB(DATE_SUB(NOW(), INTERVAL 1 DAY), INTERVAL 1 HOUR),54500.00,7085.00,2500.00,64085.00),
+(2,1,2,4,DATE_SUB(DATE_SUB(NOW(), INTERVAL 0 DAY), INTERVAL 6 HOUR),39400.00,5122.00,2500.00,47022.00),
+(6,5,1,4,DATE_SUB(DATE_SUB(NOW(), INTERVAL 0 DAY), INTERVAL 3 HOUR),9800.00,1274.00,2500.00,13574.00),
 (7,6,1,7,DATE_SUB(DATE_SUB(NOW(), INTERVAL 14 DAY), INTERVAL 2 HOUR),18900.00,2457.00,2500.00,23857.00),
 (3,2,2,7,DATE_SUB(DATE_SUB(NOW(), INTERVAL 9 DAY), INTERVAL 4 HOUR),33800.00,4394.00,2500.00,40694.00);
 
@@ -349,11 +349,15 @@ INSERT INTO tdetallepedido (ConsecutivoPedido,ConsecutivoVariante,Cantidad,Preci
 UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 1;
 UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 2;
 UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 4;
+UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 5;
 UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 6;
 UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 8;
 UPDATE tvariante SET Stock = Stock - 6 WHERE Consecutivo = 10;
 UPDATE tvariante SET Stock = Stock - 2 WHERE Consecutivo = 13;
 UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 15;
+UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 16;
+UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 17;
+UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 19;
 UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 21;
 UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 22;
 UPDATE tvariante SET Stock = Stock - 2 WHERE Consecutivo = 24;
@@ -365,6 +369,7 @@ UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 35;
 UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 37;
 UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 39;
 UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 40;
+UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 41;
 UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 42;
 
 -- Procedimientos almacenados
@@ -534,6 +539,16 @@ END;;
 
 -- Categorias y marcas
 
+-- Trae los estados: con 0 Activo e Inactivo, con 1 los de pedido
+DROP PROCEDURE IF EXISTS spConsultarEstados;;
+CREATE PROCEDURE spConsultarEstados(pDePedido tinyint)
+BEGIN
+	SELECT Consecutivo, Nombre
+	FROM   testado
+	WHERE  (Consecutivo >= 3) = pDePedido
+	ORDER BY Consecutivo;
+END;;
+
 DROP PROCEDURE IF EXISTS spConsultarCategorias;;
 CREATE PROCEDURE spConsultarCategorias(pSoloActivas tinyint)
 BEGIN
@@ -638,7 +653,8 @@ CREATE PROCEDURE spConsultarProducto(pConsecutivo int)
 BEGIN
 	SELECT P.Consecutivo, P.Nombre, P.Descripcion, P.Imagen, IF(P.ConsecutivoEstado = 1,1,0) AS Estado, P.Destacado,
 		   P.ConsecutivoCategoria, C.Nombre AS NombreCategoria,
-		   P.ConsecutivoMarca, M.Nombre AS NombreMarca
+		   P.ConsecutivoMarca, M.Nombre AS NombreMarca,
+		   IF(C.ConsecutivoEstado = 1 AND M.ConsecutivoEstado = 1,1,0) AS Visible
 	FROM   tproducto P
 	INNER JOIN tcategoria C ON P.ConsecutivoCategoria = C.Consecutivo
 	INNER JOIN tmarca M ON P.ConsecutivoMarca = M.Consecutivo
@@ -654,6 +670,7 @@ BEGIN
 	SELECT LAST_INSERT_ID() AS Consecutivo;
 END;;
 
+-- Edita un producto. Solo puede haber uno destacado
 DROP PROCEDURE IF EXISTS spActualizarProducto;;
 CREATE PROCEDURE spActualizarProducto(pConsecutivo int, pConsecutivoCategoria int, pConsecutivoMarca int,
 	pNombre varchar(100), pDescripcion text, pImagen varchar(255), pEstado tinyint, pDestacado tinyint)
@@ -682,9 +699,11 @@ DROP PROCEDURE IF EXISTS spConsultarVariante;;
 CREATE PROCEDURE spConsultarVariante(pConsecutivo int)
 BEGIN
 	SELECT V.Consecutivo, V.ConsecutivoProducto, V.Sku, V.Presentacion, V.Precio, V.Stock, IF(V.ConsecutivoEstado = 1,1,0) AS Estado,
-		   P.Nombre AS NombreProducto, P.Imagen, IF(P.ConsecutivoEstado = 1,1,0) AS EstadoProducto
+		   P.Nombre AS NombreProducto, P.Imagen, IF(P.ConsecutivoEstado = 1 AND C.ConsecutivoEstado = 1 AND M.ConsecutivoEstado = 1,1,0) AS EstadoProducto
 	FROM   tvariante V
 	INNER JOIN tproducto P ON V.ConsecutivoProducto = P.Consecutivo
+	INNER JOIN tcategoria C ON P.ConsecutivoCategoria = C.Consecutivo
+	INNER JOIN tmarca M ON P.ConsecutivoMarca = M.Consecutivo
 	WHERE  V.Consecutivo = pConsecutivo;
 END;;
 
@@ -732,7 +751,7 @@ CREATE PROCEDURE spRegistrarPedido(pConsecutivoUsuario int, pConsecutivoDireccio
 	pSubtotal decimal(10,2), pImpuesto decimal(10,2), pCostoEnvio decimal(10,2), pTotal decimal(10,2))
 BEGIN
 	INSERT INTO tpedido(ConsecutivoUsuario,ConsecutivoDireccion,ConsecutivoMetodoPago,ConsecutivoEstado,FechaPedido,Subtotal,Impuesto,CostoEnvio,Total)
-	VALUES (pConsecutivoUsuario,pConsecutivoDireccion,pConsecutivoMetodoPago,3,NOW(),pSubtotal,pImpuesto,pCostoEnvio,pTotal);
+	VALUES (pConsecutivoUsuario,pConsecutivoDireccion,pConsecutivoMetodoPago,4,NOW(),pSubtotal,pImpuesto,pCostoEnvio,pTotal);
 	SELECT LAST_INSERT_ID() AS Consecutivo;
 END;;
 
@@ -744,35 +763,17 @@ BEGIN
 	SELECT 1 AS Registrado;
 END;;
 
-DROP PROCEDURE IF EXISTS spPagarPedido;;
-CREATE PROCEDURE spPagarPedido(pConsecutivo int, pConsecutivoUsuario int)
+-- Rebaja el stock solo si todavía alcanza, para no vender lo que no hay
+DROP PROCEDURE IF EXISTS spDescontarStock;;
+CREATE PROCEDURE spDescontarStock(pConsecutivoVariante int, pCantidad int)
 BEGIN
-	DECLARE vFaltantes int DEFAULT 0;
-	DECLARE vPendiente int DEFAULT 0;
+	UPDATE tvariante V
+	INNER JOIN tproducto P ON V.ConsecutivoProducto = P.Consecutivo
+	SET    V.Stock = V.Stock - pCantidad
+	WHERE  V.Consecutivo = pConsecutivoVariante AND V.Stock >= pCantidad
+	  AND  V.ConsecutivoEstado = 1 AND P.ConsecutivoEstado = 1;
 
-	START TRANSACTION;
-
-	SELECT COUNT(*) INTO vPendiente FROM tpedido
-	WHERE Consecutivo = pConsecutivo AND ConsecutivoUsuario = pConsecutivoUsuario AND ConsecutivoEstado = 3;
-
-	SELECT COUNT(*) INTO vFaltantes
-	FROM   tdetallepedido D
-	INNER JOIN tvariante V ON D.ConsecutivoVariante = V.Consecutivo
-	WHERE  D.ConsecutivoPedido = pConsecutivo AND (V.Stock < D.Cantidad OR V.ConsecutivoEstado = 2);
-
-	IF vPendiente = 1 AND vFaltantes = 0 THEN
-		UPDATE tvariante V
-		INNER JOIN tdetallepedido D ON D.ConsecutivoVariante = V.Consecutivo
-		SET    V.Stock = V.Stock - D.Cantidad
-		WHERE  D.ConsecutivoPedido = pConsecutivo;
-
-		UPDATE tpedido SET ConsecutivoEstado = 4 WHERE Consecutivo = pConsecutivo;
-		COMMIT;
-		SELECT 1 AS Pagado;
-	ELSE
-		ROLLBACK;
-		SELECT 0 AS Pagado;
-	END IF;
+	SELECT ROW_COUNT() AS Descontado;
 END;;
 
 DROP PROCEDURE IF EXISTS spConsultarPedidos;;
@@ -816,6 +817,7 @@ BEGIN
 	WHERE  D.ConsecutivoPedido = pConsecutivoPedido;
 END;;
 
+-- Cambia el estado. Si se cancela un pedido pagado, devuelve el stock
 DROP PROCEDURE IF EXISTS spActualizarEstadoPedido;;
 CREATE PROCEDURE spActualizarEstadoPedido(pConsecutivo int, pEstadoPedido varchar(20))
 BEGIN
@@ -871,7 +873,7 @@ BEGIN
 	SELECT (SELECT COUNT(*) FROM tproducto WHERE ConsecutivoEstado = 1) AS Productos,
 		   (SELECT IFNULL(SUM(Stock),0) FROM tvariante WHERE ConsecutivoEstado = 1) AS UnidadesStock,
 		   (SELECT COUNT(*) FROM tpedido) AS Pedidos,
-		   (SELECT COUNT(*) FROM tpedido WHERE ConsecutivoEstado = 3) AS PedidosPendientes,
+		   (SELECT COUNT(*) FROM tpedido WHERE ConsecutivoEstado = 4) AS PedidosPorEnviar,
 		   (SELECT IFNULL(SUM(Total),0) FROM tpedido WHERE ConsecutivoEstado IN (4,5,6)) AS Ventas,
 		   (SELECT COUNT(*) FROM tusuario WHERE ConsecutivoRol = 1 AND ConsecutivoEstado = 1) AS Clientes;
 END;;

@@ -1,18 +1,26 @@
 <?php
+// Funciones que usan todos los controladores
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as MailException;
 
 include_once __DIR__ . '/../Model/ConfigModel.php';
+include_once __DIR__ . '/../Model/PersonalModel.php';
 
+// Inicia la sesión y evita que JavaScript lea la cookie
 if (session_status() == PHP_SESSION_NONE) {
+    session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
     session_start();
 }
+
+// ---------- Reglas del negocio ----------
 
 const PORCENTAJE_IVA = 0.13;
 const COSTO_ENVIO = 2500;
 const UMBRAL_STOCK_BAJO = 5;
 const ROL_CLIENTE = 1;
 const ROL_ADMINISTRADOR = 2;
+
+// ---------- Mensajes y formato ----------
 
 function AsignarMensaje($texto, $tipo = 'success')
 {
@@ -33,12 +41,21 @@ function MostrarMensaje()
     }
 }
 
+// Llena las listas de Activo e Inactivo desde la base
+function OpcionesEstado()
+{
+    foreach (ConsultarEstadosModel(0) as $estado) {
+        echo '<option value="' . ($estado['Consecutivo'] == 1 ? 1 : 0) . '">' . Texto($estado['Nombre']) . '</option>';
+    }
+}
+
 function Redirigir($url)
 {
     header('Location: ' . $url);
     exit();
 }
 
+// Limpia el texto antes de mostrarlo, para que no se pueda meter código
 function Texto($valor)
 {
     return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
@@ -49,6 +66,8 @@ function Dinero($valor)
     return '₡' . number_format((float) $valor, 0, ',', '.');
 }
 
+// ---------- Lectura de formularios ----------
+
 function LeerTexto($clave)
 {
     return isset($_POST[$clave]) ? trim((string) $_POST[$clave]) : '';
@@ -58,6 +77,8 @@ function LeerEntero($clave)
 {
     return isset($_POST[$clave]) ? (int) $_POST[$clave] : 0;
 }
+
+// ---------- Sesión y permisos ----------
 
 function EstaAutenticado()
 {
@@ -104,6 +125,42 @@ function ValidarCliente()
     }
 }
 
+// Bloquea la acción si no es administrador
+function ValidarAccionAdmin()
+{
+    if (!EsAdministrador()) {
+        AsignarMensaje('No tiene permiso para esta acción.', 'danger');
+        Redirigir('../Inicio/login.php');
+    }
+}
+
+// Revisa si al usuario lo inactivaron o le cambiaron el rol
+function SincronizarSesion()
+{
+    $usuario = ConsultarUsuarioModel($_SESSION['ConsecutivoUsuario']);
+
+    if (!$usuario) {
+        return;
+    }
+
+    if ($usuario['Estado'] != 1) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+        AsignarMensaje('Su cuenta fue inactivada. Contacte al administrador.', 'warning');
+        return;
+    }
+
+    $_SESSION['ConsecutivoRol'] = (int) $usuario['ConsecutivoRol'];
+    $_SESSION['NombreRol'] = $usuario['NombreRol'];
+}
+
+if (EstaAutenticado()) {
+    SincronizarSesion();
+}
+
+// ---------- Protección CSRF ----------
+
+// Pone en el formulario un código escondido de seguridad
 function CampoCsrf()
 {
     if (empty($_SESSION['TokenCsrf'])) {
@@ -112,6 +169,7 @@ function CampoCsrf()
     echo '<input type="hidden" name="tokenCsrf" value="' . $_SESSION['TokenCsrf'] . '">';
 }
 
+// Descarta el formulario si no trae ese código
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && EstaAutenticado()) {
     $tokenRecibido = $_POST['tokenCsrf'] ?? '';
     $tokenSesion = $_SESSION['TokenCsrf'] ?? '';
@@ -121,6 +179,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && EstaAutenticado()) {
         AsignarMensaje('La sesión del formulario expiró. Intente de nuevo.', 'warning');
     }
 }
+
+// ---------- Contraseña temporal y correo ----------
 
 function GenerarContrasennaTemporal()
 {
@@ -132,7 +192,8 @@ function GenerarContrasennaTemporal()
         $resultado .= $caracteres[random_int(0, strlen($caracteres) - 1)];
     }
 
-    return $resultado;
+    // Asegura que lleve letras y números
+    return preg_match('/[A-Za-z]/', $resultado) && preg_match('/\d/', $resultado) ? $resultado : GenerarContrasennaTemporal();
 }
 
 function ArmarPlantilla($archivo, $valores)
@@ -146,6 +207,7 @@ function ArmarPlantilla($archivo, $valores)
     return $plantilla;
 }
 
+// Envía el correo. Si no hay servidor configurado, solo queda anotado en el log
 function EnviarCorreoElectronico($asunto, $contenido, $destinatario)
 {
     $servidor = getenv('MAIL_HOST') ?: '';
@@ -168,6 +230,7 @@ function EnviarCorreoElectronico($asunto, $contenido, $destinatario)
         $mail = new PHPMailer(true);
         $mail -> CharSet = 'UTF-8';
         $mail -> isSMTP();
+        $mail -> Timeout = 10;
         $mail -> Host = $servidor;
         $mail -> Port = (int) (getenv('MAIL_PORT') ?: 587);
         $mail -> SMTPAuth = $usuario != '';

@@ -1,14 +1,9 @@
 <?php
+// Productos, presentaciones, categorías, marcas y métodos de pago (administrador)
 include_once __DIR__ . '/../Model/InventarioModel.php';
 include_once __DIR__ . '/ConfigController.php';
 
-function ValidarAccionAdmin()
-{
-    if (!EsAdministrador()) {
-        AsignarMensaje('No tiene permiso para esta acción.', 'danger');
-        Redirigir('../Inicio/login.php');
-    }
-}
+// ---------- Consultas ----------
 
 function ConsultarProductosAdmin()
 {
@@ -40,6 +35,8 @@ function ConsultarMetodosPago($soloActivos = false)
     return ConsultarMetodosPagoModel($soloActivos ? 1 : 0);
 }
 
+// ---------- Validaciones ----------
+
 function LeerProducto()
 {
     return [
@@ -50,9 +47,23 @@ function LeerProducto()
 
 function ProductoValido($datosProducto)
 {
-    return $datosProducto[0] > 0 && $datosProducto[1] > 0 && $datosProducto[2] != '' && strlen($datosProducto[2]) <= 100 && $datosProducto[3] != ''
+    return $datosProducto[0] > 0 && $datosProducto[1] > 0 && $datosProducto[2] != '' && mb_strlen($datosProducto[2]) <= 100 && $datosProducto[3] != ''
         && ($datosProducto[4] == '' || filter_var($datosProducto[4], FILTER_VALIDATE_URL) || preg_match('/^[\w.\- ]+\.(png|jpe?g|webp|avif|gif)$/i', $datosProducto[4]));
 }
+
+function LeerVariante()
+{
+    return [LeerTexto('txtSku'), LeerTexto('txtPresentacion'), LeerTexto('txtPrecio'), LeerTexto('txtStock')];
+}
+
+function VarianteValida($datosVariante)
+{
+    return $datosVariante[0] != '' && mb_strlen($datosVariante[0]) <= 30 && $datosVariante[1] != '' && mb_strlen($datosVariante[1]) <= 100
+        && is_numeric($datosVariante[2]) && (float) $datosVariante[2] > 0
+        && ctype_digit($datosVariante[3]);
+}
+
+// ---------- Productos ----------
 
 if (isset($_POST['btnRegistrarProducto'])) {
     ValidarAccionAdmin();
@@ -95,17 +106,7 @@ if (isset($_POST['btnActualizarProducto'])) {
     Redirigir($retorno);
 }
 
-function LeerVariante()
-{
-    return [LeerTexto('txtSku'), LeerTexto('txtPresentacion'), LeerTexto('txtPrecio'), LeerTexto('txtStock')];
-}
-
-function VarianteValida($datosVariante)
-{
-    return $datosVariante[0] != '' && strlen($datosVariante[0]) <= 30 && $datosVariante[1] != '' && strlen($datosVariante[1]) <= 100
-        && is_numeric($datosVariante[2]) && (float) $datosVariante[2] > 0
-        && ctype_digit($datosVariante[3]);
-}
+// ---------- Presentaciones ----------
 
 if (isset($_POST['btnRegistrarVariante'])) {
     ValidarAccionAdmin();
@@ -158,6 +159,9 @@ if (isset($_POST['btnActualizarVariante'])) {
     Redirigir('variants.php?id=' . $producto);
 }
 
+// ---------- Categorías, marcas y métodos de pago ----------
+
+// Guarda categorías y marcas
 function GuardarMaestro($tipo, $registrar, $actualizar)
 {
     ValidarAccionAdmin();
@@ -165,7 +169,7 @@ function GuardarMaestro($tipo, $registrar, $actualizar)
     $descripcion = LeerTexto('txtDescripcion');
     $consecutivo = LeerEntero('txtConsecutivo');
 
-    if ($nombre == '' || strlen($nombre) > 50 || strlen($descripcion) > 150) {
+    if ($nombre == '' || mb_strlen($nombre) > 50 || mb_strlen($descripcion) > 150) {
         AsignarMensaje("El nombre es obligatorio (máximo 50 caracteres) y la descripción admite hasta 150.", 'danger');
     }
     else {

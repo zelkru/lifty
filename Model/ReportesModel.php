@@ -1,6 +1,8 @@
 <?php
+// Datos del panel y de los reportes
 include_once __DIR__ . '/ConfigModel.php';
 
+// Cifras generales: ventas, pedidos, productos, stock y clientes
 function ConsultarResumenModel()
 {
     try {
@@ -15,6 +17,7 @@ function ConsultarResumenModel()
     }
 }
 
+// Cantidad y monto de pedidos por estado
 function ReportePedidosPorEstadoModel()
 {
     try {
@@ -29,6 +32,7 @@ function ReportePedidosPorEstadoModel()
     }
 }
 
+// Presentaciones activas con stock igual o menor al umbral
 function ReporteStockBajoModel($umbral)
 {
     try {

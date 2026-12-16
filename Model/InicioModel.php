@@ -1,6 +1,8 @@
 <?php
+// Registro, inicio de sesión y contraseñas
 include_once __DIR__ . '/ConfigModel.php';
 
+// Crea la cuenta de un cliente; devuelve -1 si el correo ya existe (error 1062)
 function RegistroModel($nombre, $apellido1, $apellido2, $correoElectronico, $telefono, $contrasennaHash)
 {
     try {
@@ -21,6 +23,7 @@ function RegistroModel($nombre, $apellido1, $apellido2, $correoElectronico, $tel
     }
 }
 
+// Busca la cuenta activa por correo para validar el inicio de sesión
 function InicioSesionModel($correoElectronico)
 {
     try {
@@ -37,6 +40,7 @@ function InicioSesionModel($correoElectronico)
     }
 }
 
+// Busca el correo para la recuperación de acceso
 function ConsultarCorreoModel($correoElectronico)
 {
     try {
@@ -53,6 +57,7 @@ function ConsultarCorreoModel($correoElectronico)
     }
 }
 
+// Devuelve la contraseña cifrada del usuario
 function ConsultarContrasennaModel($consecutivo)
 {
     try {
@@ -69,6 +74,7 @@ function ConsultarContrasennaModel($consecutivo)
     }
 }
 
+// Guarda una contraseña nueva ya cifrada
 function ActualizarContrasennaModel($consecutivo, $contrasennaHash)
 {
     try {

@@ -1,5 +1,7 @@
+// Valida los formularios antes de enviarlos
 $(function () {
 
+    // Pone en español los mensajes de error
     $.extend($.validator.messages, {
         required: 'Este campo es obligatorio.',
         email: 'Ingrese un correo electrónico válido.',
@@ -13,22 +15,35 @@ $(function () {
         max: $.validator.format('Ingrese un valor menor o igual a {0}.')
     });
 
+    // Valida que el teléfono tenga 8 números
     $.validator.addMethod('telefono', function (value, element) {
         return this.optional(element) || /^[0-9]{8}$/.test(value);
     }, 'El teléfono debe tener 8 dígitos.');
 
+    // Valida que la contraseña tenga mínimo 8 caracteres, con letras y números
     $.validator.addMethod('contrasenna', function (value, element) {
         return this.optional(element) || (value.length >= 8 && /[A-Za-z]/.test(value) && /\d/.test(value));
     }, 'Mínimo 8 caracteres, con letras y números.');
 
+    // Valida que el vencimiento venga como MM/AA
     $.validator.addMethod('vencimiento', function (value, element) {
         return this.optional(element) || /^(0[1-9]|1[0-2])\/[0-9]{2}$/.test(value);
     }, 'Use el formato MM/AA.');
 
+    // Valida que la tarjeta no esté vencida
+    $.validator.addMethod('vigente', function (value, element) {
+        var partes = value.split('/');
+        var hoy = new Date();
+        var finDeMes = new Date(2000 + parseInt(partes[1], 10), parseInt(partes[0], 10), 1);
+        return this.optional(element) || partes.length !== 2 || finDeMes > hoy;
+    }, 'La tarjeta está vencida.');
+
+    // Valida que el número de tarjeta tenga entre 13 y 19 números
     $.validator.addMethod('tarjeta', function (value, element) {
         return this.optional(element) || /^[0-9]{13,19}$/.test(value.replace(/\s+/g, ''));
     }, 'El número de tarjeta debe tener entre 13 y 19 dígitos.');
 
+    // Marca en rojo el campo con error y pone el mensaje debajo
     $.validator.setDefaults({
         errorElement: 'div',
         errorClass: 'invalid-feedback d-block',
@@ -40,55 +55,8 @@ $(function () {
         }
     });
 
+    // Activa la validación en los formularios con la clase "validar"
     $('form.validar').each(function () {
         $(this).validate();
     });
-
-    $(document).on('click', '.toggle-password', function () {
-        var campo = $($(this).data('target'));
-        var visible = campo.attr('type') === 'text';
-        campo.attr('type', visible ? 'password' : 'text');
-        $(this).find('i').toggleClass('ti-eye', visible).toggleClass('ti-eye-off', !visible);
-    });
-
-    $('table.tabla-apilada').each(function () {
-        var etiquetas = $(this).find('thead th').map(function () { return $(this).text().trim(); }).get();
-        $(this).find('tbody tr').each(function () {
-            $(this).children('td').each(function (indice) {
-                if (!$(this).attr('data-etiqueta') && etiquetas[indice]) { $(this).attr('data-etiqueta', etiquetas[indice]); }
-            });
-        });
-    });
-
-    $(document).on('submit', 'form[data-confirm]', function (evento) {
-        if (!window.confirm($(this).data('confirm'))) {
-            evento.preventDefault();
-        }
-    });
-
-    document.addEventListener('show.bs.modal', function (evento) {
-        var boton = evento.relatedTarget;
-        var modal = $(evento.target);
-        var formulario = modal.find('form');
-
-        if (!formulario.length) { return; }
-
-        formulario.find('.is-invalid').removeClass('is-invalid');
-        formulario.find('.invalid-feedback').remove();
-
-        if (boton && boton.dataset && boton.dataset.fill) {
-            var datos = JSON.parse(boton.dataset.fill);
-            Object.keys(datos).forEach(function (nombre) {
-                formulario.find('[name="' + nombre + '"]').val(datos[nombre]);
-            });
-        }
-        else if (boton && boton.dataset && boton.dataset.nuevo !== undefined) {
-            formulario[0].reset();
-            formulario.find('input[type="hidden"]:not([name="tokenCsrf"])').val('');
-        }
-    });
-});
-
-$(document).on('change', 'select[data-autoenvio]', function () {
-    this.form.submit();
 });

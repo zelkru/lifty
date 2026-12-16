@@ -1,4 +1,5 @@
 <?php
+// Maneja el inicio, el catálogo y la pantalla de producto
 include_once __DIR__ . '/../Model/InventarioModel.php';
 include_once __DIR__ . '/ConfigController.php';
 
@@ -28,7 +29,7 @@ function ConsultarFiltrosMarcas()
 function ConsultarProductoPublico($consecutivo)
 {
     $producto = ConsultarProductoModel($consecutivo);
-    return ($producto && $producto['Estado'] == 1) ? $producto : null;
+    return ($producto && $producto['Estado'] == 1 && $producto['Visible'] == 1) ? $producto : null;
 }
 
 function ConsultarVariantesPublicas($consecutivoProducto)
@@ -71,6 +72,7 @@ function ConsultarPaginaCatalogo()
     ];
 }
 
+// Arma el enlace sin perder los filtros que ya estaban
 function UrlCatalogo($cambios)
 {
     $parametros = array_merge(['q' => $_GET['q'] ?? '', 'categoria' => $_GET['categoria'] ?? 0, 'marca' => $_GET['marca'] ?? 0, 'pagina' => 1], $cambios);

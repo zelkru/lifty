@@ -1,6 +1,6 @@
 <?php
 include_once __DIR__ . '/../layoutInterno.php';
-include_once __DIR__ . '/../../Controller/PedidosController.php';
+include_once __DIR__ . '/../../Controller/CarritoController.php';
 
 ValidarCliente();
 
@@ -60,13 +60,13 @@ $unidades = array_sum(array_column($carrito['Lineas'], 'Cantidad'));
                                         <button type="button" class="mas" aria-label="Más"><i class="ti ti-plus"></i></button>
                                     </div>
                                     <?php if ($linea['Cantidad'] != $_SESSION['Carrito'][$linea['Consecutivo']]) { ?>
-                                        <div class="small text-danger mt-1">Solo hay <?php echo $linea['Stock']; ?> disponibles</div>
+                                        <div class="small text-danger mt-1"><?php echo $linea['Stock'] > 0 ? 'Solo hay ' . $linea['Stock'] . ' disponibles' : 'Producto agotado'; ?></div>
                                     <?php } ?>
                                 </form>
                             </div>
                             <div class="derecha">
                                 <div class="importe"><?php echo Dinero($linea['Importe']); ?></div>
-                                <form action="" method="POST" class="m-0">
+                                <form action="" method="POST" class="m-0" data-confirm="¿Quitar este producto del carrito?">
                                     <?php CampoCsrf(); ?>
                                     <input type="hidden" name="txtVariante" value="<?php echo $linea['Consecutivo']; ?>">
                                     <button type="submit" name="btnQuitarCarrito" class="quitar"><i class="ti ti-trash"></i> Quitar</button>
@@ -74,7 +74,7 @@ $unidades = array_sum(array_column($carrito['Lineas'], 'Cantidad'));
                             </div>
                         </div>
                     <?php } ?>
-                    <p class="small text-secondary mt-3"><i class="ti ti-info-circle"></i> Tener productos en el carrito no reserva el stock; se descuenta al pagar.</p>
+                    <p class="small text-secondary mt-3"><i class="ti ti-info-circle"></i> Tener productos en el carrito no los reserva: si se agotan antes de pagar, se avisa y no se cobra.</p>
                 </div>
 
                 <form action="" method="POST" class="validar resumen-sticky" novalidate>
@@ -117,7 +117,7 @@ $unidades = array_sum(array_column($carrito['Lineas'], 'Cantidad'));
                             <div class="row g-2">
                                 <div class="col-12"><input id="txtNumeroTarjeta" name="txtNumeroTarjeta" type="text" class="form-control" inputmode="numeric" autocomplete="off" placeholder="Número de tarjeta" data-rule-tarjeta="true" required></div>
                                 <div class="col-12"><input id="txtTitularTarjeta" name="txtTitularTarjeta" type="text" class="form-control" autocomplete="off" placeholder="Nombre del titular" required></div>
-                                <div class="col-6"><input id="txtVencimiento" name="txtVencimiento" type="text" class="form-control" placeholder="MM/AA" maxlength="5" autocomplete="off" data-rule-vencimiento="true" required></div>
+                                <div class="col-6"><input id="txtVencimiento" name="txtVencimiento" type="text" class="form-control" placeholder="MM/AA" maxlength="5" autocomplete="off" data-rule-vencimiento="true" data-rule-vigente="true" required></div>
                                 <div class="col-6"><input id="txtCvv" name="txtCvv" type="password" class="form-control" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="CVV" data-rule-digits="true" data-rule-minlength="3" required></div>
                             </div>
                         </div>

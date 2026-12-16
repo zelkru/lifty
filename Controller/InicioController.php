@@ -1,4 +1,5 @@
 <?php
+// Registro, inicio de sesión, recuperación y cierre de sesión
 include_once __DIR__ . '/../Model/InicioModel.php';
 include_once __DIR__ . '/ConfigController.php';
 
@@ -74,6 +75,7 @@ if (isset($_POST['btnInicioSesion'])) {
     $_POST['mensaje'] = 'Correo o contraseña incorrectos, o la cuenta está inactiva.';
 }
 
+// Manda una contraseña temporal, sin revelar si el correo existe
 if (isset($_POST['btnRecuperarContrasenna'])) {
     $correoElectronico = strtolower(LeerTexto('txtCorreoElectronico'));
 

@@ -1,6 +1,8 @@
 <?php
+// Registro, pago, consulta y estado de los pedidos
 include_once __DIR__ . '/ConfigModel.php';
 
+// Guarda el pedido y sus líneas en una transacción: o se guarda todo o nada
 function RegistrarPedidoModel($consecutivoUsuario, $consecutivoDireccion, $consecutivoMetodoPago, $subtotal, $impuesto, $costoEnvio, $total, $lineas)
 {
     $context = null;
@@ -8,6 +10,17 @@ function RegistrarPedidoModel($consecutivoUsuario, $consecutivoDireccion, $conse
     try {
         $context = Conectar();
         $context -> begin_transaction();
+
+        // Siempre en el mismo orden, para que dos compras simultáneas no se bloqueen entre sí
+        usort($lineas, function ($a, $b) { return $a['Variante'] - $b['Variante']; });
+
+        foreach ($lineas as $linea) {
+            if (!ProcedimientoBooleano($context, 'spDescontarStock', [(int) $linea['Variante'], (int) $linea['Cantidad']])) {
+                $context -> rollback();
+                Cerrar($context);
+                return -(int) $linea['Variante'];
+            }
+        }
 
         $fila = ProcedimientoFila($context, 'spRegistrarPedido',
             [(int) $consecutivoUsuario, (int) $consecutivoDireccion, (int) $consecutivoMetodoPago,
@@ -33,20 +46,7 @@ function RegistrarPedidoModel($consecutivoUsuario, $consecutivoDireccion, $conse
     }
 }
 
-function PagarPedidoModel($consecutivoPedido, $consecutivoUsuario)
-{
-    try {
-        $context = Conectar();
-        $pagado = ProcedimientoBooleano($context, 'spPagarPedido', [(int) $consecutivoPedido, (int) $consecutivoUsuario]);
-        Cerrar($context);
-        return $pagado;
-    }
-    catch (Exception $exc) {
-        RegistrarError($exc, 'PagarPedidoModel');
-        return false;
-    }
-}
-
+// Pedidos de un cliente; con 0 devuelve los de todos
 function ConsultarPedidosModel($consecutivoUsuario)
 {
     try {
@@ -61,6 +61,7 @@ function ConsultarPedidosModel($consecutivoUsuario)
     }
 }
 
+// Datos generales de un pedido con su dirección
 function ConsultarPedidoModel($consecutivo)
 {
     try {
@@ -75,6 +76,7 @@ function ConsultarPedidoModel($consecutivo)
     }
 }
 
+// Productos incluidos en un pedido
 function ConsultarDetallePedidoModel($consecutivoPedido)
 {
     try {
@@ -89,6 +91,7 @@ function ConsultarDetallePedidoModel($consecutivoPedido)
     }
 }
 
+// Cambia el estado; al cancelar se devuelve el stock
 function ActualizarEstadoPedidoModel($consecutivo, $estadoPedido)
 {
     try {

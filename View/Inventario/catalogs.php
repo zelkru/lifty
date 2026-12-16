@@ -137,8 +137,7 @@ $maestros = [
                     <div id="grupoEstadoMaestro">
                         <label class="form-label" for="txtEstado">Estado</label>
                         <select id="txtEstado" name="txtEstado" class="form-select">
-                            <option value="1">Activa</option>
-                            <option value="0">Inactiva</option>
+                            <?php OpcionesEstado(); ?>
                         </select>
                     </div>
                 </div>

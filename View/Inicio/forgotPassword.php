@@ -1,4 +1,5 @@
 <?php
+// Recuperar la contraseña
 include_once __DIR__ . '/../layoutExterno.php';
 include_once __DIR__ . '/../../Controller/InicioController.php';
 

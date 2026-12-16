@@ -1,4 +1,5 @@
 <?php
+// Administración de usuarios
 include_once __DIR__ . '/../layoutInterno.php';
 include_once __DIR__ . '/../../Controller/PersonalController.php';
 

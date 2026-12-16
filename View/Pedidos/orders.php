@@ -1,4 +1,5 @@
 <?php
+// Lista de pedidos
 include_once __DIR__ . '/../layoutInterno.php';
 include_once __DIR__ . '/../../Controller/PedidosController.php';
 

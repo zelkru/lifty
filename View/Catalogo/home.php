@@ -1,4 +1,5 @@
 <?php
+// Página de inicio de la tienda
 include_once __DIR__ . '/../layoutInterno.php';
 include_once __DIR__ . '/../../Controller/CatalogoController.php';
 

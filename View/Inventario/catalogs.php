@@ -1,4 +1,5 @@
 <?php
+// Categorías, marcas y métodos de pago
 include_once __DIR__ . '/../layoutInterno.php';
 include_once __DIR__ . '/../../Controller/InventarioController.php';
 

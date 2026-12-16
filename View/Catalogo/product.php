@@ -1,4 +1,5 @@
 <?php
+// Pantalla de un producto
 include_once __DIR__ . '/../layoutInterno.php';
 include_once __DIR__ . '/../../Controller/CatalogoController.php';
 include_once __DIR__ . '/../../Controller/CarritoController.php';

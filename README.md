@@ -21,16 +21,18 @@ Proyecto del curso **Ambiente Web Cliente Servidor** (SC-502).
 - Bootstrap 5.3 y Tabler Icons
 - PHPMailer para el correo
 
-## Cómo correrlo en XAMPP
+## Cómo correrlo en XAMPP con MySQL Server
 
 1. Copiar la carpeta `lifty` dentro de `htdocs`.
-2. Iniciar Apache y MySQL desde el panel de XAMPP.
+2. Iniciar solo **Apache** desde el panel de XAMPP. La base de datos es el MySQL Server instalado
+   en la máquina, que normalmente ya corre como servicio de Windows. No se usa phpMyAdmin.
 3. Abrir `lifty_bd.sql` en MySQL Workbench y ejecutarlo completo. Crea la base `lifty_bd`,
    las tablas, los procedimientos y los datos de ejemplo.
 4. Abrir <http://localhost/lifty>.
 
-La conexión usa por defecto `127.0.0.1:3307`, usuario `root` y sin contraseña. Si su MySQL de
-XAMPP usa el puerto 3306, defina `DB_PORT=3306` en el archivo `.env` (ver Configuración).
+La conexión usa por defecto `127.0.0.1:3307`, usuario `root` y sin contraseña. Si su MySQL Server
+usa otro puerto (lo usual es 3306) o tiene contraseña, defina `DB_PORT` y `DB_PASS` en el archivo
+`.env` (ver Configuración).
 
 ## Cómo correrlo con Docker
 
@@ -51,7 +53,7 @@ Si el puerto 8090 está ocupado, use la variable `WEB_PORT`.
 
 ## Configuración (.env)
 
-El archivo `.env` es opcional. Si no existe, se usan los valores de XAMPP (`127.0.0.1:3307`,
+El archivo `.env` es opcional. Si no existe, se usa la conexión del curso (`127.0.0.1:3307`,
 usuario `root`, sin contraseña) y los correos se simulan: solo quedan en el log de errores de PHP.
 
 Para cambiar algún valor se copia `.env.example` como `.env` dentro de la carpeta `lifty`. Para

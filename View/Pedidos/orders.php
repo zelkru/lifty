@@ -7,9 +7,9 @@ ValidarSesion();
 $esAdmin = EsAdministrador();
 $estadoFiltro = $_GET['estado'] ?? '';
 $pedidos = ConsultarPedidosPorEstado($estadoFiltro);
-$estados = ESTADOS_PEDIDO;
+$estados = ConsultarEstadosPedido();
 $iconoEstado = ['Pendiente' => 'ti-clock', 'Pagado' => 'ti-circle-check', 'Enviado' => 'ti-truck-delivery', 'Entregado' => 'ti-package', 'Cancelado' => 'ti-circle-x'];
-$metodos = array_values(array_unique(array_column($pedidos, 'NombreMetodoPago')));
+$metodos = ConsultarNombresMetodosPago();
 ?>
 
 <!DOCTYPE html>

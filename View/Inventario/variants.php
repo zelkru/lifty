@@ -132,8 +132,7 @@ $datosProducto = ['txtConsecutivo' => $producto['Consecutivo'], 'txtNombre' => $
                         <div class="col-12" id="grupoEstadoVariante">
                             <label class="form-label" for="txtEstadoVariante">Estado</label>
                             <select id="txtEstadoVariante" name="txtEstado" class="form-select">
-                                <option value="1">Activa</option>
-                                <option value="0">Inactiva</option>
+                                <?php OpcionesEstado(); ?>
                             </select>
                         </div>
                     </div>
@@ -194,8 +193,7 @@ $datosProducto = ['txtConsecutivo' => $producto['Consecutivo'], 'txtNombre' => $
                         <div class="col-12 col-md-4">
                             <label class="form-label" for="txtEstado">Estado</label>
                             <select id="txtEstado" name="txtEstado" class="form-select">
-                                <option value="1">Activo</option>
-                                <option value="0">Inactivo</option>
+                                <?php OpcionesEstado(); ?>
                             </select>
                         </div>
                     </div>

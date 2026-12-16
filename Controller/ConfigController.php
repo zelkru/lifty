@@ -33,6 +33,14 @@ function MostrarMensaje()
     }
 }
 
+// Opciones Activo/Inactivo de testado. Los formularios envían 1 (activo) o 0 (inactivo).
+function OpcionesEstado()
+{
+    foreach (ConsultarEstadosModel(0) as $estado) {
+        echo '<option value="' . ($estado['Consecutivo'] == 1 ? 1 : 0) . '">' . Texto($estado['Nombre']) . '</option>';
+    }
+}
+
 function Redirigir($url)
 {
     header('Location: ' . $url);

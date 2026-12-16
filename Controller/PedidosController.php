@@ -4,7 +4,21 @@ include_once __DIR__ . '/../Model/InventarioModel.php';
 include_once __DIR__ . '/../Model/PersonalModel.php';
 include_once __DIR__ . '/ConfigController.php';
 
-const ESTADOS_PEDIDO = ['Pendiente', 'Pagado', 'Enviado', 'Entregado', 'Cancelado'];
+function ConsultarEstadosPedido()
+{
+    static $estados = null;
+
+    if ($estados === null) {
+        $estados = array_column(ConsultarEstadosModel(1), 'Nombre');
+    }
+    return $estados;
+}
+
+function ConsultarNombresMetodosPago()
+{
+    return array_column(ConsultarMetodosPagoModel(0), 'Nombre');
+}
+
 
 function TransicionesPedido($estadoActual)
 {
@@ -16,7 +30,7 @@ function TransicionesPedido($estadoActual)
         'Cancelado' => []
     ];
 
-    return $transiciones[$estadoActual] ?? [];
+    return array_values(array_intersect(ConsultarEstadosPedido(), $transiciones[$estadoActual] ?? []));
 }
 
 function ClaseEstadoPedido($estado)

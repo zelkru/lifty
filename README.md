@@ -93,7 +93,7 @@ lifty/
 
 ## Base de datos
 
-13 tablas normalizadas (prefijo `t`, llave `Consecutivo`) y 46 procedimientos almacenados
+13 tablas normalizadas (prefijo `t`, llave `Consecutivo`) y 47 procedimientos almacenados
 (prefijo `sp`). El estado lógico vive en `testado` y las provincias en `tprovincia`. El
 diagrama entidad-relación se entrega en un documento aparte.
 

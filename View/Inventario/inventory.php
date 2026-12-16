@@ -155,8 +155,7 @@ $todasMarcas = ConsultarMarcas();
                         <div class="col-12 col-md-4" id="grupoEstado">
                             <label class="form-label" for="txtEstado">Estado</label>
                             <select id="txtEstado" name="txtEstado" class="form-select">
-                                <option value="1">Activo</option>
-                                <option value="0">Inactivo</option>
+                                <?php OpcionesEstado(); ?>
                             </select>
                         </div>
                     </div>

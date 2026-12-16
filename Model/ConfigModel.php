@@ -112,3 +112,17 @@ function RegistrarError($exc, $accion)
         error_log('Lifty: no se pudo registrar el error de ' . $accion . ': ' . $exc -> getMessage());
     }
 }
+
+function ConsultarEstadosModel($dePedido)
+{
+    try {
+        $context = Conectar();
+        $data = Procedimiento($context, 'spConsultarEstados', [(int) $dePedido]);
+        Cerrar($context);
+        return $data;
+    }
+    catch (Exception $exc) {
+        RegistrarError($exc, 'ConsultarEstadosModel');
+        return [];
+    }
+}

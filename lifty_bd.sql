@@ -534,6 +534,15 @@ END;;
 
 -- Categorias y marcas
 
+DROP PROCEDURE IF EXISTS spConsultarEstados;;
+CREATE PROCEDURE spConsultarEstados(pDePedido tinyint)
+BEGIN
+	SELECT Consecutivo, Nombre
+	FROM   testado
+	WHERE  (Consecutivo >= 3) = pDePedido
+	ORDER BY Consecutivo;
+END;;
+
 DROP PROCEDURE IF EXISTS spConsultarCategorias;;
 CREATE PROCEDURE spConsultarCategorias(pSoloActivas tinyint)
 BEGIN

@@ -1,10 +1,13 @@
 <?php
+// Cuenta propia, direcciones de entrega y administración de usuarios
 include_once __DIR__ . '/../Model/InicioModel.php';
 include_once __DIR__ . '/../Model/PersonalModel.php';
 include_once __DIR__ . '/ConfigController.php';
 include_once __DIR__ . '/InicioController.php';
 
 ValidarSesion();
+
+// ---------- Consultas ----------
 
 function ConsultarUsuario()
 {
@@ -19,6 +22,64 @@ function ConsultarProvincias()
 function ConsultarDirecciones()
 {
     return ConsultarDireccionesModel($_SESSION['ConsecutivoUsuario']);
+}
+
+function ConsultarUsuarios()
+{
+    return ConsultarUsuariosModel();
+}
+
+function ConsultarRoles()
+{
+    return ConsultarRolesModel();
+}
+
+// ---------- Validaciones ----------
+
+function DatosPersonalesValidos($nombre, $apellido1, $correoElectronico, $telefono)
+{
+    return $nombre != '' && $apellido1 != '' && filter_var($correoElectronico, FILTER_VALIDATE_EMAIL) && preg_match('/^[0-9]{8}$/', $telefono);
+}
+
+function LeerDireccion()
+{
+    return [LeerEntero('txtProvincia'), LeerTexto('txtCanton'), LeerTexto('txtDistrito'), LeerTexto('txtDetalle'), LeerTexto('txtCodigoPostal')];
+}
+
+function DireccionValida($direccion)
+{
+    return in_array($direccion[0], array_column(ConsultarProvinciasModel(), 'Consecutivo')) && $direccion[1] != '' && $direccion[2] != '' && $direccion[3] != '' && ($direccion[4] == '' || preg_match('/^[0-9]{4,10}$/', $direccion[4]));
+}
+
+// ---------- Mi cuenta ----------
+
+if (isset($_POST['btnCambiarDatosCuenta'])) {
+    $nombre = LeerTexto('txtNombre');
+    $apellido1 = LeerTexto('txtApellido1');
+    $apellido2 = LeerTexto('txtApellido2');
+    $correoElectronico = strtolower(LeerTexto('txtCorreoElectronico'));
+    $telefono = LeerTexto('txtTelefono');
+
+    if (!DatosPersonalesValidos($nombre, $apellido1, $correoElectronico, $telefono)) {
+        AsignarMensaje('Verifique los datos: nombre, primer apellido, correo válido y teléfono de 8 dígitos.', 'danger');
+    }
+    else {
+        $response = ActualizarDatosCuentaModel($_SESSION['ConsecutivoUsuario'], $nombre, $apellido1, $apellido2, $correoElectronico, $telefono);
+
+        if ($response === -1) {
+            AsignarMensaje('Ese correo electrónico ya pertenece a otra cuenta.', 'danger');
+        }
+        else if ($response) {
+            $_SESSION['NombreUsuario'] = $nombre . ' ' . $apellido1;
+            $_SESSION['CorreoElectronico'] = $correoElectronico;
+            AsignarMensaje('Su información se ha actualizado correctamente.');
+        }
+        else {
+            AsignarMensaje('Su información no se ha podido actualizar.', 'danger');
+        }
+    }
+
+    Redirigir('account.php');
 }
 
 if (isset($_POST['btnCambiarContrasenna'])) {
@@ -48,44 +109,7 @@ if (isset($_POST['btnCambiarContrasenna'])) {
     Redirigir('account.php');
 }
 
-if (isset($_POST['btnCambiarDatosCuenta'])) {
-    $nombre = LeerTexto('txtNombre');
-    $apellido1 = LeerTexto('txtApellido1');
-    $apellido2 = LeerTexto('txtApellido2');
-    $correoElectronico = strtolower(LeerTexto('txtCorreoElectronico'));
-    $telefono = LeerTexto('txtTelefono');
-
-    if ($nombre == '' || $apellido1 == '' || !filter_var($correoElectronico, FILTER_VALIDATE_EMAIL) || !preg_match('/^[0-9]{8}$/', $telefono)) {
-        AsignarMensaje('Verifique los datos: nombre, primer apellido, correo válido y teléfono de 8 dígitos.', 'danger');
-    }
-    else {
-        $response = ActualizarDatosCuentaModel($_SESSION['ConsecutivoUsuario'], $nombre, $apellido1, $apellido2, $correoElectronico, $telefono);
-
-        if ($response === -1) {
-            AsignarMensaje('Ese correo electrónico ya pertenece a otra cuenta.', 'danger');
-        }
-        else if ($response) {
-            $_SESSION['NombreUsuario'] = $nombre . ' ' . $apellido1;
-            $_SESSION['CorreoElectronico'] = $correoElectronico;
-            AsignarMensaje('Su información se ha actualizado correctamente.');
-        }
-        else {
-            AsignarMensaje('Su información no se ha podido actualizar.', 'danger');
-        }
-    }
-
-    Redirigir('account.php');
-}
-
-function LeerDireccion()
-{
-    return [LeerEntero('txtProvincia'), LeerTexto('txtCanton'), LeerTexto('txtDistrito'), LeerTexto('txtDetalle'), LeerTexto('txtCodigoPostal')];
-}
-
-function DireccionValida($direccion)
-{
-    return in_array($direccion[0], array_column(ConsultarProvinciasModel(), 'Consecutivo')) && $direccion[1] != '' && $direccion[2] != '' && $direccion[3] != '' && ($direccion[4] == '' || preg_match('/^[0-9]{4,10}$/', $direccion[4]));
-}
+// ---------- Direcciones de entrega ----------
 
 if (isset($_POST['btnRegistrarDireccion'])) {
     $direccion = LeerDireccion();
@@ -130,37 +154,11 @@ if (isset($_POST['btnInactivarDireccion'])) {
     Redirigir('account.php');
 }
 
-function ConsultarUsuarios()
-{
-    return ConsultarUsuariosModel();
-}
-
-if (isset($_POST['btnCambiarEstadoUsuario'])) {
-    $consecutivo = LeerEntero('txtConsecutivo');
-    $estado = LeerEntero('txtEstado') == 1 ? 1 : 0;
-
-    if (!EsAdministrador()) {
-        AsignarMensaje('No tiene permiso para esta acción.', 'danger');
-    }
-    else if ($consecutivo == $_SESSION['ConsecutivoUsuario']) {
-        AsignarMensaje('No puede inactivar su propia cuenta.', 'warning');
-    }
-    else if (ActualizarEstadoUsuarioModel($consecutivo, $estado)) {
-        AsignarMensaje($estado == 1 ? 'El usuario se activó correctamente.' : 'El usuario se inactivó correctamente.');
-    }
-    else {
-        AsignarMensaje('No se pudo cambiar el estado del usuario.', 'danger');
-    }
-
-    Redirigir('users.php');
-}
-
-function ConsultarRoles()
-{
-    return ConsultarRolesModel();
-}
+// ---------- Administración de usuarios ----------
 
 if (isset($_POST['btnGuardarUsuario'])) {
+    ValidarAccionAdmin();
+
     $consecutivo = LeerEntero('txtConsecutivo');
     $nombre = LeerTexto('txtNombre');
     $apellido1 = LeerTexto('txtApellido1');
@@ -179,10 +177,7 @@ if (isset($_POST['btnGuardarUsuario'])) {
 
     $rolesValidos = array_column(ConsultarRolesModel(), 'Consecutivo');
 
-    if (!EsAdministrador()) {
-        AsignarMensaje('No tiene permiso para esta acción.', 'danger');
-    }
-    else if ($nombre == '' || $apellido1 == '' || !filter_var($correoElectronico, FILTER_VALIDATE_EMAIL) || !preg_match('/^[0-9]{8}$/', $telefono)) {
+    if (!DatosPersonalesValidos($nombre, $apellido1, $correoElectronico, $telefono)) {
         AsignarMensaje('Verifique los datos: nombre, primer apellido, correo válido y teléfono de 8 dígitos.', 'danger');
     }
     else if (!in_array($rol, $rolesValidos)) {
@@ -221,6 +216,25 @@ if (isset($_POST['btnGuardarUsuario'])) {
         else {
             AsignarMensaje('No se pudo guardar el usuario.', 'danger');
         }
+    }
+
+    Redirigir('users.php');
+}
+
+if (isset($_POST['btnCambiarEstadoUsuario'])) {
+    ValidarAccionAdmin();
+
+    $consecutivo = LeerEntero('txtConsecutivo');
+    $estado = LeerEntero('txtEstado') == 1 ? 1 : 0;
+
+    if ($consecutivo == $_SESSION['ConsecutivoUsuario']) {
+        AsignarMensaje('No puede inactivar su propia cuenta.', 'warning');
+    }
+    else if (ActualizarEstadoUsuarioModel($consecutivo, $estado)) {
+        AsignarMensaje($estado == 1 ? 'El usuario se activó correctamente.' : 'El usuario se inactivó correctamente.');
+    }
+    else {
+        AsignarMensaje('No se pudo cambiar el estado del usuario.', 'danger');
     }
 
     Redirigir('users.php');

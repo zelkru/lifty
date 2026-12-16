@@ -8,11 +8,15 @@ if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 
+// ---------- Reglas del negocio ----------
+
 const PORCENTAJE_IVA = 0.13;
 const COSTO_ENVIO = 2500;
 const UMBRAL_STOCK_BAJO = 5;
 const ROL_CLIENTE = 1;
 const ROL_ADMINISTRADOR = 2;
+
+// ---------- Mensajes y formato ----------
 
 function AsignarMensaje($texto, $tipo = 'success')
 {
@@ -57,6 +61,8 @@ function Dinero($valor)
     return '₡' . number_format((float) $valor, 0, ',', '.');
 }
 
+// ---------- Lectura de formularios ----------
+
 function LeerTexto($clave)
 {
     return isset($_POST[$clave]) ? trim((string) $_POST[$clave]) : '';
@@ -66,6 +72,8 @@ function LeerEntero($clave)
 {
     return isset($_POST[$clave]) ? (int) $_POST[$clave] : 0;
 }
+
+// ---------- Sesión y permisos ----------
 
 function EstaAutenticado()
 {
@@ -112,6 +120,17 @@ function ValidarCliente()
     }
 }
 
+// Acciones POST reservadas al administrador
+function ValidarAccionAdmin()
+{
+    if (!EsAdministrador()) {
+        AsignarMensaje('No tiene permiso para esta acción.', 'danger');
+        Redirigir('../Inicio/login.php');
+    }
+}
+
+// ---------- Protección CSRF ----------
+
 function CampoCsrf()
 {
     if (empty($_SESSION['TokenCsrf'])) {
@@ -129,6 +148,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && EstaAutenticado()) {
         AsignarMensaje('La sesión del formulario expiró. Intente de nuevo.', 'warning');
     }
 }
+
+// ---------- Contraseña temporal y correo ----------
 
 function GenerarContrasennaTemporal()
 {

@@ -3,8 +3,11 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as MailException;
 
 include_once __DIR__ . '/../Model/ConfigModel.php';
+include_once __DIR__ . '/../Model/PersonalModel.php';
 
+// La cookie de sesión no es accesible desde JavaScript
 if (session_status() == PHP_SESSION_NONE) {
+    session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
     session_start();
 }
 
@@ -129,6 +132,30 @@ function ValidarAccionAdmin()
     }
 }
 
+// Si un administrador inactiva la cuenta o le cambia el rol, la sesión abierta se ajusta en la siguiente página.
+function SincronizarSesion()
+{
+    $usuario = ConsultarUsuarioModel($_SESSION['ConsecutivoUsuario']);
+
+    if (!$usuario) {
+        return;
+    }
+
+    if ($usuario['Estado'] != 1) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+        AsignarMensaje('Su cuenta fue inactivada. Contacte al administrador.', 'warning');
+        return;
+    }
+
+    $_SESSION['ConsecutivoRol'] = (int) $usuario['ConsecutivoRol'];
+    $_SESSION['NombreRol'] = $usuario['NombreRol'];
+}
+
+if (EstaAutenticado()) {
+    SincronizarSesion();
+}
+
 // ---------- Protección CSRF ----------
 
 function CampoCsrf()
@@ -161,7 +188,8 @@ function GenerarContrasennaTemporal()
         $resultado .= $caracteres[random_int(0, strlen($caracteres) - 1)];
     }
 
-    return $resultado;
+    // Siempre incluye una letra y un número, como exige el resto del sistema
+    return preg_match('/[A-Za-z]/', $resultado) && preg_match('/\d/', $resultado) ? $resultado : GenerarContrasennaTemporal();
 }
 
 function ArmarPlantilla($archivo, $valores)
@@ -197,6 +225,7 @@ function EnviarCorreoElectronico($asunto, $contenido, $destinatario)
         $mail = new PHPMailer(true);
         $mail -> CharSet = 'UTF-8';
         $mail -> isSMTP();
+        $mail -> Timeout = 10;
         $mail -> Host = $servidor;
         $mail -> Port = (int) (getenv('MAIL_PORT') ?: 587);
         $mail -> SMTPAuth = $usuario != '';

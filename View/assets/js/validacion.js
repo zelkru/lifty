@@ -79,7 +79,14 @@ $(function () {
         if (boton && boton.dataset && boton.dataset.fill) {
             var datos = JSON.parse(boton.dataset.fill);
             Object.keys(datos).forEach(function (nombre) {
-                formulario.find('[name="' + nombre + '"]').val(datos[nombre]);
+                var campo = formulario.find('[name="' + nombre + '"]');
+
+                if (campo.is(':checkbox')) {
+                    campo.prop('checked', String(datos[nombre]) === campo.val());
+                }
+                else {
+                    campo.val(datos[nombre]);
+                }
             });
         }
         else if (boton && boton.dataset && boton.dataset.nuevo !== undefined) {

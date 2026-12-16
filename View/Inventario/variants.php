@@ -184,11 +184,11 @@ $datosProducto = ['txtConsecutivo' => $producto['Consecutivo'], 'txtNombre' => $
                             <input id="txtImagen" name="txtImagen" type="text" class="form-control" maxlength="255" placeholder="https://... o whey-chocolate.png">
                         </div>
                         <div class="col-12 col-md-4" id="grupoDestacado">
-                            <label class="form-label" for="txtDestacado">Portada</label>
-                            <select id="txtDestacado" name="txtDestacado" class="form-select">
-                                <option value="0">Normal</option>
-                                <option value="1">Destacado</option>
-                            </select>
+                            <span class="form-label d-block">Destacado</span>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="txtDestacado" name="txtDestacado" value="1">
+                                    <label class="form-check-label" for="txtDestacado">Mostrar como destacado</label>
+                                </div>
                         </div>
                         <div class="col-12 col-md-4">
                             <label class="form-label" for="txtEstado">Estado</label>

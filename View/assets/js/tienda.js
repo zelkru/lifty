@@ -1,17 +1,17 @@
-// Aquí están los efectos de la tienda
+// Maneja las animaciones y efectos de la tienda
 $(function () {
-    // Con la clase "js" el CSS sabe que puede usar las animaciones
+    // Activa las animaciones del CSS
     $('html').addClass('js');
-    // Hay personas que desactivan las animaciones en su equipo
+    // Sirve para apagar las animaciones si el equipo tiene activado "reducir movimiento"
     var sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var $ventana = $(window);
 
-    // Deja un número entre 0 y 1, se usa en la animación de abajo
+    // Evita que el avance de la animación baje de 0 o pase de 1
     function limitarEntreCeroYUno(valor) {
         return Math.min(1, Math.max(0, valor));
     }
 
-    // Al bajar en la página cambia el estilo del menú de arriba
+    // Cambia el estilo del menú de arriba al bajar en la página
     function marcarScroll() {
         $('.tienda-nav').toggleClass('scrolled', $ventana.scrollTop() > 8);
     }
@@ -19,28 +19,28 @@ $(function () {
     $ventana.on('scroll', marcarScroll);
     marcarScroll();
 
-    // Si las animaciones están desactivadas, todo sale fijo
+    // Si está activado, muestra todo de una vez y no anima nada
     if (sinMovimiento) {
         $('.rv').addClass('vis');
         $('.revela-stage').css({ '--p': 1, '--t': 1, '--u': 1 });
         return;
     }
 
-    // Este es el cintillo que se mueve en el inicio
+    // Mueve el cintillo del inicio
     var $pista = $('#cintaPista');
     if ($pista.length) {
         var posicion = 0;
         var scrollAnterior = $ventana.scrollTop();
         var impulso = 0;
 
-        // Se repite todo el tiempo para que el cintillo avance, y al hacer scroll va más rápido
+        // Hace avanzar el cintillo sin parar, y más rápido al hacer scroll
         (function moverCinta() {
             var scrollActual = $ventana.scrollTop();
             impulso = impulso * 0.92 + Math.abs(scrollActual - scrollAnterior) * 0.35;
             scrollAnterior = scrollActual;
             posicion += 0.9 + impulso;
 
-            // Como el texto está repetido, a la mitad vuelve a empezar y no se nota
+            // Reinicia el cintillo a la mitad para que nunca se acabe
             var mitadDeLaPista = $pista[0].scrollWidth / 2;
             if (posicion >= mitadDeLaPista) {
                 posicion -= mitadDeLaPista;
@@ -51,7 +51,7 @@ $(function () {
         })();
     }
 
-    // Las tarjetas de productos se inclinan hacia donde esté el mouse
+    // Inclina las tarjetas de productos hacia donde esté el mouse
     $(document).on('mousemove', '.pcard', function (evento) {
         var caja = this.getBoundingClientRect();
         var desplazamientoX = (evento.clientX - caja.left) / caja.width - 0.5;
@@ -59,14 +59,14 @@ $(function () {
         this.style.setProperty('--rx', (-desplazamientoY * 6).toFixed(2) + 'deg');
         this.style.setProperty('--ry', (desplazamientoX * 6).toFixed(2) + 'deg');
     }).on('mouseleave', '.pcard', function () {
-        // Al quitar el mouse la tarjeta se endereza
+        // Endereza la tarjeta al quitar el mouse
         this.style.setProperty('--rx', '0deg');
         this.style.setProperty('--ry', '0deg');
     });
 
     var $elementosPorRevelar = $('.rv');
 
-    // Con esto los elementos van apareciendo suavemente al bajar
+    // Hace aparecer los elementos suavemente al bajar
     function revelarVisibles() {
         var limiteVisible = $ventana.scrollTop() + $ventana.height() * 0.92;
 
@@ -81,12 +81,12 @@ $(function () {
     $ventana.on('scroll resize', revelarVisibles);
     revelarVisibles();
 
-    // Esta es la sección "Deja de adivinar", que se anima al bajar
+    // Anima la sección "Deja de adivinar"
     var $seccionRevela = $('#revela');
     if ($seccionRevela.length) {
         var escena = $seccionRevela.find('.revela-stage')[0];
 
-        // Calcula cuánto se ha bajado y le pasa ese dato al CSS
+        // Hace crecer el círculo y enfocar el texto según cuánto se haya bajado
         var actualizarRevela = function () {
             var altoVentana = $ventana.height();
             var distanciaArriba = $seccionRevela[0].getBoundingClientRect().top;

@@ -1,6 +1,6 @@
-// Esto es para escoger la presentación del producto
+// Controla la cantidad y el aviso según la presentación escogida
 $(function () {
-    // No deja pedir más de lo que hay de la presentación escogida
+    // Evita pedir más de lo que hay de la presentación escogida
     $('input[name="txtVariante"]').on('change', function () {
         var stock = parseInt($(this).data('stock'), 10);
         var $cantidad = $('#txtCantidad');
@@ -8,7 +8,7 @@ $(function () {
         if (parseInt($cantidad.val(), 10) > stock) { $cantidad.val(stock); }
     });
 
-    // Si no se escoge ninguna presentación, sale el aviso
+    // Muestra el aviso si no se escoge ninguna presentación
     $('input[name="txtVariante"]').rules('add', { messages: { required: 'Seleccione una presentación.' } });
     var validator = $('form.validar').data('validator');
     if (validator) {
@@ -19,9 +19,9 @@ $(function () {
     }
 });
 
-// Con esto se agrega al carrito sin recargar la página
+// Agrega al carrito sin recargar la página
 $(function () {
-    // Primero se revisa que los datos estén bien
+    // Frena el envío normal y revisa los datos antes de agregar
     $('#formAgregarCarrito').on('submit', function (evento) {
         var $formulario = $(this);
         evento.preventDefault();
@@ -32,7 +32,7 @@ $(function () {
 
         var $boton = $formulario.find('[name="btnAgregarCarrito"]').prop('disabled', true);
 
-        // Se mandan los datos al servidor y la página se queda donde está
+        // Manda los datos al servidor sin salir de la página
         $.ajax({
             url: window.location.href,
             type: 'POST',
@@ -42,7 +42,7 @@ $(function () {
                 actualizarContador(respuesta.cantidad);
                 mostrarResultado(respuesta);
             },
-            // Si algo falla, se recarga la página
+            // Recarga la página si algo falla
             error: function () {
                 window.location.reload();
             },

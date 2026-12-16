@@ -5,7 +5,7 @@ $('#modalVariante form').on('submit', function () {
     $('#btnGuardarVariante').attr('name', editando ? 'btnActualizarVariante' : 'btnRegistrarVariante');
 });
 
-// El Estado solo aparece cuando se está editando
+// Muestra el Estado solo al editar
 document.getElementById('modalVariante').addEventListener('show.bs.modal', function (evento) {
     var editando = evento.relatedTarget && evento.relatedTarget.dataset.fill;
     $('#grupoEstadoVariante').toggle(!!editando);

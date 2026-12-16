@@ -1,4 +1,4 @@
-// Con este archivo las tablas del panel se pueden buscar, filtrar, ordenar y pasar de página
+// Maneja la búsqueda, filtros, orden y páginas de las tablas del panel
 $(function () {
 
     // Lee lo que dice una celda
@@ -7,7 +7,7 @@ $(function () {
         return (valorGuardado !== undefined ? valorGuardado : $celda.text()).toString().trim();
     }
 
-    // Se prepara cada tabla por separado
+    // Prepara cada tabla por separado
     $('table.tabla-datos').each(function () {
         var $tabla = $(this);
         var idTabla = '#' + this.id;
@@ -27,11 +27,11 @@ $(function () {
             $(this).addClass('ordenable').attr('tabindex', 0).append(' <i class="ti ti-arrows-sort ord"></i>');
         });
 
-        // Abajo de la tabla van el total y los botones de página
+        // Crea el total y los botones de página debajo de la tabla
         var $pie = $('<div class="tabla-pie"><span class="tabla-info"></span><div class="tabla-paginas"></div></div>');
         $tabla.closest('.l-card').append($pie);
 
-        // Los buscadores y filtros de esta tabla
+        // Trae los buscadores y filtros de esta tabla
         function controlesDeFiltro() {
             return $('.ft[data-tabla="' + idTabla + '"]');
         }
@@ -62,7 +62,7 @@ $(function () {
 
                 var columna = $control.data('col');
 
-                // El buscador general busca en toda la fila
+                // Busca el texto del buscador en toda la fila
                 if (columna === undefined) {
                     if ($fila.text().toLowerCase().indexOf(textoFiltro.toLowerCase()) === -1) {
                         cumple = false;
@@ -71,7 +71,7 @@ $(function () {
                 }
 
                 var valorCelda = valorDeCelda($fila.children('td').eq(columna));
-                // Las fechas se filtran desde y hasta, lo demás tiene que ser igual
+                // Filtra las fechas por rango y lo demás por valor exacto
                 var rango = $control.data('rango');
 
                 if (rango === 'desde') {
@@ -173,7 +173,7 @@ $(function () {
             $paginas.append(crearBotonDePagina('<i class="ti ti-chevron-right"></i>', paginaActual + 1, false, paginaActual === totalPaginas));
         }
 
-        // Esta es la que arma la tabla cada vez que algo cambia
+        // Vuelve a armar la tabla cada vez que algo cambia
         function dibujar() {
             if (orden.columna >= 0) {
                 ordenarFilas();
@@ -212,13 +212,13 @@ $(function () {
             dibujarPaginacion(totalPaginas);
         }
 
-        // Cambiar de página
+        // Cambia de página
         $pie.on('click', '.tabla-paginas button', function () {
             paginaActual = $(this).data('pagina');
             dibujar();
         });
 
-        // Al tocar el título de una columna se ordena, y al tocarlo otra vez se invierte
+        // Ordena al tocar el título de una columna, y al repetir lo invierte
         $tabla.on('click keydown', 'thead th.ordenable', function (evento) {
             var esTeclaDeActivacion = evento.which === 13 || evento.which === 32;
 
@@ -233,7 +233,7 @@ $(function () {
             dibujar();
         });
 
-        // Cambiar entre Activos e Inactivos
+        // Cambia entre Activos e Inactivos
         $pestanas.on('click', 'button', function () {
             $pestanas.find('button').removeClass('active');
             $(this).addClass('active');
@@ -242,13 +242,13 @@ $(function () {
             dibujar();
         });
 
-        // Al buscar o filtrar se vuelve a la primera página
+        // Vuelve a la primera página al buscar o filtrar
         $(document).on('input change', '.ft[data-tabla="' + idTabla + '"]', function () {
             paginaActual = 1;
             dibujar();
         });
 
-        // El botón Limpiar quita todos los filtros
+        // Quita todos los filtros con el botón Limpiar
         $(document).on('click', '.limpiar-filtros[data-tabla="' + idTabla + '"]', function () {
             controlesDeFiltro().val('');
             $pestanas.find('button').removeClass('active').filter('[data-estado="activo"]').addClass('active');

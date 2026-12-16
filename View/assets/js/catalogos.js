@@ -1,9 +1,9 @@
-// Esta misma ventana se usa para las categorías y para las marcas
+// Maneja la ventana que comparten categorías y marcas
 document.getElementById('modalMaestro').addEventListener('show.bs.modal', function (evento) {
     var boton = evento.relatedTarget;
-    // Según el botón que se haya tocado, se guarda una categoría o una marca
+    // Define si Guardar es para una categoría o para una marca
     $('#btnGuardarMaestro').attr('name', boton.dataset.boton);
     $('#tituloMaestro').text(boton.dataset.titulo);
-    // El Estado solo aparece cuando se está editando
+    // Muestra el Estado solo al editar
     $('#grupoEstadoMaestro').toggle(!!boton.dataset.fill);
 });

@@ -1,33 +1,33 @@
 // Con esta ventana se crea o se edita un usuario
 document.getElementById('modalUsuario').addEventListener('show.bs.modal', function (evento) {
     var boton = evento.relatedTarget;
-    // Primero se revisa si es nuevo, si se está editando o si es la cuenta propia
+    // Revisa si es un usuario nuevo, una edición o la cuenta propia
     var editando = !!(boton && boton.dataset.fill);
     var esCuentaPropia = editando && boton.dataset.propio === '1';
     var $contrasenna = $('#txtContrasenna');
     var ayudaContrasenna = 'Mínimo 8 caracteres, con letras y números.';
 
     $('#tituloUsuario').text(editando ? 'Editar usuario' : 'Nuevo usuario');
-    // Nadie puede cambiarse su propio rol ni inactivarse
+    // Impide cambiar el rol o el estado de la cuenta propia
     $('#grupoEstadoUsuario').toggle(editando && !esCuentaPropia);
     $('#txtRol').prop('disabled', esCuentaPropia);
     $('#avisoPropio').toggle(esCuentaPropia);
-    // Al crear se pide contraseña, al editar se puede dejar vacía
+    // Pide contraseña al crear, al editar se puede dejar vacía
     $('#etiquetaContrasenna').text(editando ? 'Nueva contraseña (opcional)' : 'Contraseña inicial');
     $('#ayudaContrasenna').text(editando ? 'Déjela vacía para conservar la actual. ' + ayudaContrasenna : ayudaContrasenna);
     $contrasenna.prop('required', !editando);
 
-    // Esto es para que la validación note ese cambio
+    // Borra la regla anterior para que se pida la contraseña solo al crear
     if ($contrasenna.data('rule-required') !== undefined) {
         $contrasenna.removeData('rule-required');
     }
-    // Si es un usuario nuevo, la ventana sale en blanco
+    // Deja la ventana en blanco para un usuario nuevo
     if (!editando) {
         $('#modalUsuario form')[0].reset();
     }
 });
 
-// El rol se vuelve a habilitar para que se envíe al guardar
+// Habilita el rol para que se envíe al guardar
 $('#modalUsuario form').on('submit', function () {
     $('#txtRol').prop('disabled', false);
 });

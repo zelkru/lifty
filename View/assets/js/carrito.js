@@ -1,4 +1,4 @@
-// Lo que usa la pantalla del carrito
+// Maneja el pago y las cantidades del carrito
 $(function () {
     // Muestra los campos de tarjeta o de SINPE, según cuál se escoja
     function mostrarCamposDePago() {
@@ -20,27 +20,27 @@ $(function () {
             return parseInt($cantidad.val(), 10);
         }
 
-        // Guarda la cantidad y la página se actualiza con los nuevos totales
+        // Guarda la cantidad y actualiza los totales
         function guardarCantidad(cantidad) {
             $cantidad.val(cantidad);
             $formulario[0].submit();
         }
 
-        // El botón + suma uno, sin pasarse de lo que hay en stock
+        // Suma uno con el botón +, sin pasarse del stock
         $formulario.find('.mas').on('click', function () {
             if (leerCantidad() < stockMaximo) {
                 guardarCantidad(leerCantidad() + 1);
             }
         });
 
-        // El botón - resta uno y no baja de 1
+        // Resta uno con el botón -, sin bajar de 1
         $formulario.find('.menos').on('click', function () {
             if (leerCantidad() > 1) {
                 guardarCantidad(leerCantidad() - 1);
             }
         });
 
-        // Si se escribe la cantidad a mano, también se guarda
+        // Guarda la cantidad si se escribe a mano
         $cantidad.on('change', function () {
             $formulario[0].submit();
         });

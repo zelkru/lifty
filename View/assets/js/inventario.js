@@ -5,7 +5,7 @@ $('#modalProducto form').on('submit', function () {
     $('#btnGuardarProducto').attr('name', editando ? 'btnActualizarProducto' : 'btnRegistrarProducto');
 });
 
-// Estado y Destacado solo aparecen cuando se está editando
+// Muestra Estado y Destacado solo al editar
 document.getElementById('modalProducto').addEventListener('show.bs.modal', function (evento) {
     var editando = evento.relatedTarget && evento.relatedTarget.dataset.fill;
     $('#grupoEstado, #grupoDestacado').toggle(!!editando);

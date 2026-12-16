@@ -26,6 +26,13 @@ $(function () {
         return this.optional(element) || /^(0[1-9]|1[0-2])\/[0-9]{2}$/.test(value);
     }, 'Use el formato MM/AA.');
 
+    $.validator.addMethod('vigente', function (value, element) {
+        var partes = value.split('/');
+        var hoy = new Date();
+        var finDeMes = new Date(2000 + parseInt(partes[1], 10), parseInt(partes[0], 10), 1);
+        return this.optional(element) || partes.length !== 2 || finDeMes > hoy;
+    }, 'La tarjeta está vencida.');
+
     $.validator.addMethod('tarjeta', function (value, element) {
         return this.optional(element) || /^[0-9]{13,19}$/.test(value.replace(/\s+/g, ''));
     }, 'El número de tarjeta debe tener entre 13 y 19 dígitos.');

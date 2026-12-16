@@ -129,7 +129,7 @@ $indice = array_search($pedido['EstadoPedido'], $pasos);
                                 <div class="row g-2 mb-3">
                                     <div class="col-12"><input name="txtNumeroTarjeta" type="text" class="form-control" inputmode="numeric" placeholder="Número de tarjeta" autocomplete="off" data-rule-tarjeta="true" required></div>
                                     <div class="col-12"><input name="txtTitularTarjeta" type="text" class="form-control" placeholder="Titular" autocomplete="off" required></div>
-                                    <div class="col-6"><input name="txtVencimiento" type="text" class="form-control" placeholder="MM/AA" maxlength="5" autocomplete="off" data-rule-vencimiento="true" required></div>
+                                    <div class="col-6"><input name="txtVencimiento" type="text" class="form-control" placeholder="MM/AA" maxlength="5" autocomplete="off" data-rule-vencimiento="true" data-rule-vigente="true" required></div>
                                     <div class="col-6"><input name="txtCvv" type="password" class="form-control" placeholder="CVV" inputmode="numeric" maxlength="4" autocomplete="off" data-rule-digits="true" data-rule-minlength="3" required></div>
                                 </div>
                             <?php } ?>

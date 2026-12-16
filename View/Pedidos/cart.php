@@ -117,7 +117,7 @@ $unidades = array_sum(array_column($carrito['Lineas'], 'Cantidad'));
                             <div class="row g-2">
                                 <div class="col-12"><input id="txtNumeroTarjeta" name="txtNumeroTarjeta" type="text" class="form-control" inputmode="numeric" autocomplete="off" placeholder="Número de tarjeta" data-rule-tarjeta="true" required></div>
                                 <div class="col-12"><input id="txtTitularTarjeta" name="txtTitularTarjeta" type="text" class="form-control" autocomplete="off" placeholder="Nombre del titular" required></div>
-                                <div class="col-6"><input id="txtVencimiento" name="txtVencimiento" type="text" class="form-control" placeholder="MM/AA" maxlength="5" autocomplete="off" data-rule-vencimiento="true" required></div>
+                                <div class="col-6"><input id="txtVencimiento" name="txtVencimiento" type="text" class="form-control" placeholder="MM/AA" maxlength="5" autocomplete="off" data-rule-vencimiento="true" data-rule-vigente="true" required></div>
                                 <div class="col-6"><input id="txtCvv" name="txtCvv" type="password" class="form-control" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="CVV" data-rule-digits="true" data-rule-minlength="3" required></div>
                             </div>
                         </div>

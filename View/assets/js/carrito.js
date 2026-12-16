@@ -28,7 +28,9 @@ $(function () {
         });
 
         $formulario.find('.menos').on('click', function () {
-            guardarCantidad(Math.max(leerCantidad() - 1, 0));
+            if (leerCantidad() > 1) {
+                guardarCantidad(leerCantidad() - 1);
+            }
         });
 
         $cantidad.on('change', function () {

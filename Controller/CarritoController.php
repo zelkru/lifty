@@ -73,8 +73,11 @@ function ValidarPagoSimulado($nombreMetodo)
     if (LeerTexto('txtTitularTarjeta') == '') {
         return 'Ingrese el nombre del titular de la tarjeta.';
     }
-    if (!preg_match('/^(0[1-9]|1[0-2])\/[0-9]{2}$/', LeerTexto('txtVencimiento'))) {
+    if (!preg_match('/^(0[1-9]|1[0-2])\/([0-9]{2})$/', LeerTexto('txtVencimiento'), $vencimiento)) {
         return 'El vencimiento debe tener el formato MM/AA.';
+    }
+    if ((int) ('20' . $vencimiento[2] . $vencimiento[1]) < (int) date('Ym')) {
+        return 'La tarjeta está vencida.';
     }
     if (!preg_match('/^[0-9]{3,4}$/', LeerTexto('txtCvv'))) {
         return 'El código de seguridad debe tener 3 o 4 dígitos.';

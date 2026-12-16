@@ -60,7 +60,7 @@ $unidades = array_sum(array_column($carrito['Lineas'], 'Cantidad'));
                                         <button type="button" class="mas" aria-label="Más"><i class="ti ti-plus"></i></button>
                                     </div>
                                     <?php if ($linea['Cantidad'] != $_SESSION['Carrito'][$linea['Consecutivo']]) { ?>
-                                        <div class="small text-danger mt-1">Solo hay <?php echo $linea['Stock']; ?> disponibles</div>
+                                        <div class="small text-danger mt-1"><?php echo $linea['Stock'] > 0 ? 'Solo hay ' . $linea['Stock'] . ' disponibles' : 'Producto agotado'; ?></div>
                                     <?php } ?>
                                 </form>
                             </div>
@@ -74,7 +74,7 @@ $unidades = array_sum(array_column($carrito['Lineas'], 'Cantidad'));
                             </div>
                         </div>
                     <?php } ?>
-                    <p class="small text-secondary mt-3"><i class="ti ti-info-circle"></i> Tener productos en el carrito no reserva el stock; se descuenta al pagar.</p>
+                    <p class="small text-secondary mt-3"><i class="ti ti-info-circle"></i> Tener productos en el carrito no los reserva: si se agotan antes de pagar, se avisa y no se cobra.</p>
                 </div>
 
                 <form action="" method="POST" class="validar resumen-sticky" novalidate>

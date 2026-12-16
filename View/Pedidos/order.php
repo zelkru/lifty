@@ -15,9 +15,8 @@ if (!$pedido) {
 $detalle = ConsultarDetallePedido($pedido['Consecutivo']);
 $esAdmin = EsAdministrador();
 $siguientes = TransicionesPedido($pedido['EstadoPedido']);
-$esSinpe = EsMetodoSinpe($pedido['NombreMetodoPago']);
 
-$pasos = ['Pendiente', 'Pagado', 'Enviado', 'Entregado'];
+$pasos = ['Pagado', 'Enviado', 'Entregado'];
 $indice = array_search($pedido['EstadoPedido'], $pasos);
 ?>
 
@@ -116,26 +115,6 @@ $indice = array_search($pedido['EstadoPedido'], $pasos);
                         <div class="small text-secondary">Método de pago</div>
                         <div><?php echo Texto($pedido['NombreMetodoPago']); ?> <span class="badge text-bg-light border fw-normal">Simulado</span></div>
                     </div>
-
-                    <?php if (!$esAdmin && $pedido['EstadoPedido'] == 'Pendiente') { ?>
-                        <form action="" method="POST" class="l-card l-card-body validar" novalidate>
-                            <?php CampoCsrf(); ?>
-                            <input type="hidden" name="txtConsecutivo" value="<?php echo $pedido['Consecutivo']; ?>">
-                            <h2 class="l-card-title">Completar el pago</h2>
-                            <?php if ($esSinpe) { ?>
-                                <label class="form-label small" for="txtTelefonoSinpe">Teléfono SINPE Móvil</label>
-                                <input id="txtTelefonoSinpe" name="txtTelefonoSinpe" type="text" class="form-control mb-3" inputmode="numeric" maxlength="8" data-rule-telefono="true" required>
-                            <?php } else { ?>
-                                <div class="row g-2 mb-3">
-                                    <div class="col-12"><input name="txtNumeroTarjeta" type="text" class="form-control" inputmode="numeric" placeholder="Número de tarjeta" autocomplete="off" data-rule-tarjeta="true" required></div>
-                                    <div class="col-12"><input name="txtTitularTarjeta" type="text" class="form-control" placeholder="Titular" autocomplete="off" required></div>
-                                    <div class="col-6"><input name="txtVencimiento" type="text" class="form-control" placeholder="MM/AA" maxlength="5" autocomplete="off" data-rule-vencimiento="true" data-rule-vigente="true" required></div>
-                                    <div class="col-6"><input name="txtCvv" type="password" class="form-control" placeholder="CVV" inputmode="numeric" maxlength="4" autocomplete="off" data-rule-digits="true" data-rule-minlength="3" required></div>
-                                </div>
-                            <?php } ?>
-                            <button type="submit" name="btnPagarPedido" class="btn btn-primary w-100">Pagar <?php echo Dinero($pedido['Total']); ?></button>
-                        </form>
-                    <?php } ?>
                 </div>
             </div>
 

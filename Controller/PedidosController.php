@@ -20,7 +20,6 @@ function ConsultarEstadosPedido()
 function TransicionesPedido($estadoActual)
 {
     $transiciones = [
-        'Pendiente' => ['Cancelado'],
         'Pagado'    => ['Enviado', 'Cancelado'],
         'Enviado'   => ['Entregado', 'Cancelado'],
         'Entregado' => [],
@@ -32,7 +31,7 @@ function TransicionesPedido($estadoActual)
 
 function ClaseEstadoPedido($estado)
 {
-    $clases = ['Pendiente' => 'warning', 'Pagado' => 'info', 'Enviado' => 'primary', 'Entregado' => 'success', 'Cancelado' => 'danger'];
+    $clases = ['Pagado' => 'info', 'Enviado' => 'primary', 'Entregado' => 'success', 'Cancelado' => 'danger'];
     return $clases[$estado] ?? 'secondary';
 }
 

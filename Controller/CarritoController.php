@@ -87,20 +87,24 @@ function ValidarPagoSimulado($nombreMetodo)
     return '';
 }
 
-// Cobra el pedido y manda el correo
-function ProcesarPagoPedido($consecutivoPedido)
+function EnviarCorreoPago($consecutivoPedido, $total)
 {
-    if (!PagarPedidoModel($consecutivoPedido, $_SESSION['ConsecutivoUsuario'])) {
-        return false;
-    }
-
-    $pedido = ConsultarPedidoModel($consecutivoPedido);
     $plantilla = ArmarPlantilla('PedidoPagado.html', [
-        'Nombre' => $_SESSION['NombreUsuario'], 'Pedido' => $consecutivoPedido, 'Total' => Dinero($pedido['Total'])
+        'Nombre' => $_SESSION['NombreUsuario'], 'Pedido' => $consecutivoPedido, 'Total' => Dinero($total)
     ]);
     EnviarCorreoElectronico('Pago confirmado del pedido #' . $consecutivoPedido, $plantilla, $_SESSION['CorreoElectronico']);
+}
 
-    return true;
+// Aviso para el cliente cuando una presentación ya no alcanza
+function MensajeSinExistencias($variante)
+{
+    $datos = ConsultarVarianteModel($variante);
+    $nombre = $datos ? $datos['NombreProducto'] . ' (' . $datos['Presentacion'] . ')' : 'Uno de los productos';
+    $disponibles = $datos && $datos['Estado'] == 1 && $datos['EstadoProducto'] == 1 ? (int) $datos['Stock'] : 0;
+
+    return $disponibles > 0
+        ? 'Solo quedan ' . $disponibles . ' unidades de ' . $nombre . '. Ajuste la cantidad.'
+        : 'Producto agotado: ' . $nombre . '. Quítelo del carrito para continuar.';
 }
 
 // ---------- Carrito ----------
@@ -136,6 +140,9 @@ if (isset($_POST['btnAgregarCarrito'])) {
     }
     else if (!$datos || $datos['Estado'] != 1 || $datos['EstadoProducto'] != 1 || $cantidad < 1) {
         ResponderCarrito('Seleccione una presentación disponible y una cantidad válida.', 'danger', $retorno);
+    }
+    else if ($datos['Stock'] < 1) {
+        ResponderCarrito('Producto agotado.', 'warning', $retorno);
     }
     else if ($enCarrito + $cantidad > $datos['Stock']) {
         ResponderCarrito('No hay suficiente stock. Disponibles: ' . $datos['Stock'] . ($enCarrito > 0 ? ' (ya tiene ' . $enCarrito . ' en el carrito).' : '.'), 'warning', $retorno);
@@ -177,7 +184,7 @@ if (isset($_POST['btnQuitarCarrito'])) {
 
 // ---------- Compra ----------
 
-// Confirma la compra: revisa todo, crea el pedido y lo cobra
+// Confirma la compra: el pedido solo se crea, ya pagado, si hay existencias de todo
 if (isset($_POST['btnConfirmarCompra'])) {
     ValidarCliente();
 
@@ -193,11 +200,11 @@ if (isset($_POST['btnConfirmarCompra'])) {
     }
 
     $errorPago = $metodo ? ValidarPagoSimulado($metodo['Nombre']) : 'Seleccione un método de pago.';
-    $sinStock = false;
+    $sinStock = 0;
 
     foreach ($carrito['Lineas'] as $linea) {
         if ($linea['Cantidad'] != $_SESSION['Carrito'][$linea['Consecutivo']]) {
-            $sinStock = true;
+            $sinStock = $linea['Consecutivo'];
         }
     }
 
@@ -206,7 +213,7 @@ if (isset($_POST['btnConfirmarCompra'])) {
         Redirigir('cart.php');
     }
     else if ($sinStock) {
-        AsignarMensaje('Algunas cantidades superan el stock disponible. Revise su carrito.', 'warning');
+        AsignarMensaje(MensajeSinExistencias($sinStock), 'warning');
         Redirigir('cart.php');
     }
     else if (!$direccionValida) {
@@ -230,37 +237,13 @@ if (isset($_POST['btnConfirmarCompra'])) {
         AsignarMensaje('No se pudo crear el pedido. Intente de nuevo.', 'danger');
         Redirigir('cart.php');
     }
+    else if ($consecutivoPedido < 0) {
+        AsignarMensaje(MensajeSinExistencias(-$consecutivoPedido) . ' No se realizó ningún cobro.', 'warning');
+        Redirigir('cart.php');
+    }
 
     unset($_SESSION['Carrito']);
-
-    if (ProcesarPagoPedido($consecutivoPedido)) {
-        AsignarMensaje('¡Pago aprobado! Su pedido #' . $consecutivoPedido . ' quedó registrado como Pagado.');
-    }
-    else {
-        AsignarMensaje('Su pedido #' . $consecutivoPedido . ' quedó Pendiente: no hubo existencias suficientes para cobrarlo.', 'warning');
-    }
-
-    Redirigir('order.php?id=' . $consecutivoPedido);
-}
-
-if (isset($_POST['btnPagarPedido'])) {
-    ValidarCliente();
-
-    $consecutivoPedido = LeerEntero('txtConsecutivo');
-    $pedido = ConsultarPedidoModel($consecutivoPedido);
-
-    if (!$pedido || $pedido['ConsecutivoUsuario'] != $_SESSION['ConsecutivoUsuario'] || $pedido['EstadoPedido'] != 'Pendiente') {
-        AsignarMensaje('Ese pedido no se puede pagar.', 'danger');
-    }
-    else if (($errorPago = ValidarPagoSimulado($pedido['NombreMetodoPago'])) != '') {
-        AsignarMensaje($errorPago, 'danger');
-    }
-    else if (ProcesarPagoPedido($consecutivoPedido)) {
-        AsignarMensaje('¡Pago aprobado! Su pedido #' . $consecutivoPedido . ' quedó Pagado.');
-    }
-    else {
-        AsignarMensaje('No hay existencias suficientes para cobrar este pedido en este momento.', 'warning');
-    }
-
+    EnviarCorreoPago($consecutivoPedido, $carrito['Total']);
+    AsignarMensaje('¡Pago aprobado! Su pedido #' . $consecutivoPedido . ' quedó registrado como Pagado.');
     Redirigir('order.php?id=' . $consecutivoPedido);
 }

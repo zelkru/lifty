@@ -267,7 +267,6 @@ body { background: var(--paper); font-family: 'Manrope', system-ui, sans-serif; 
 .pedido-card .meta { color: #6b6256; font-size: .88rem; }
 .pedido-card .total { font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 2rem; line-height: 1; text-align: right; }
 .estado-pill { display: inline-block; border-radius: 999px; padding: .3rem .9rem; font-size: .72rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
-.estado-Pendiente { background: #fff0c2; color: #7a5a00; }
 .estado-Pagado { background: #d8f0ff; color: #0b5a8a; }
 .estado-Enviado { background: #e5dcff; color: #4b2fa8; }
 .estado-Entregado { background: #d7f7df; color: #12652b; }

@@ -11,6 +11,17 @@ function RegistrarPedidoModel($consecutivoUsuario, $consecutivoDireccion, $conse
         $context = Conectar();
         $context -> begin_transaction();
 
+        // Siempre en el mismo orden, para que dos compras simultáneas no se bloqueen entre sí
+        usort($lineas, function ($a, $b) { return $a['Variante'] - $b['Variante']; });
+
+        foreach ($lineas as $linea) {
+            if (!ProcedimientoBooleano($context, 'spDescontarStock', [(int) $linea['Variante'], (int) $linea['Cantidad']])) {
+                $context -> rollback();
+                Cerrar($context);
+                return -(int) $linea['Variante'];
+            }
+        }
+
         $fila = ProcedimientoFila($context, 'spRegistrarPedido',
             [(int) $consecutivoUsuario, (int) $consecutivoDireccion, (int) $consecutivoMetodoPago,
              (float) $subtotal, (float) $impuesto, (float) $costoEnvio, (float) $total]);
@@ -32,21 +43,6 @@ function RegistrarPedidoModel($consecutivoUsuario, $consecutivoDireccion, $conse
         }
         RegistrarError($exc, 'RegistrarPedidoModel');
         return 0;
-    }
-}
-
-// Marca el pedido como Pagado y descuenta el stock
-function PagarPedidoModel($consecutivoPedido, $consecutivoUsuario)
-{
-    try {
-        $context = Conectar();
-        $pagado = ProcedimientoBooleano($context, 'spPagarPedido', [(int) $consecutivoPedido, (int) $consecutivoUsuario]);
-        Cerrar($context);
-        return $pagado;
-    }
-    catch (Exception $exc) {
-        RegistrarError($exc, 'PagarPedidoModel');
-        return false;
     }
 }
 

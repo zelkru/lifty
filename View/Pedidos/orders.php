@@ -8,7 +8,7 @@ $esAdmin = EsAdministrador();
 $estadoFiltro = $_GET['estado'] ?? '';
 $pedidos = ConsultarPedidosPorEstado($estadoFiltro);
 $estados = ConsultarEstadosPedido();
-$iconoEstado = ['Pendiente' => 'ti-clock', 'Pagado' => 'ti-circle-check', 'Enviado' => 'ti-truck-delivery', 'Entregado' => 'ti-package', 'Cancelado' => 'ti-circle-x'];
+$iconoEstado = ['Pagado' => 'ti-circle-check', 'Enviado' => 'ti-truck-delivery', 'Entregado' => 'ti-package', 'Cancelado' => 'ti-circle-x'];
 $metodos = ConsultarNombresMetodosPago();
 ?>
 

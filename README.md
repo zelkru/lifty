@@ -11,7 +11,7 @@ Proyecto del curso **Ambiente Web Cliente Servidor** (SC-502).
 - Donald Josue Matarrita Solano
 - Gabriel David Moreno Jimenez
 - Ignacio Hidalgo Mendez
-- Jeferson Andrew Fuentes García
+- Andrew Fuentes García
 
 ## Stack
 

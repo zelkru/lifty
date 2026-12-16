@@ -1,4 +1,6 @@
+// Lo que usa la pantalla del carrito
 $(function () {
+    // Muestra los campos de tarjeta o de SINPE, según cuál se escoja
     function mostrarCamposDePago() {
         var tipoPago = $('.metodo-pago:checked').data('tipo');
         $('.pay-box').removeClass('active').filter('[data-tipo="' + tipoPago + '"]').addClass('active');
@@ -7,32 +9,38 @@ $(function () {
     $('.metodo-pago').on('change', mostrarCamposDePago);
     mostrarCamposDePago();
 
+    // Cada producto del carrito tiene sus propios botones de cantidad
     $('.form-cantidad').each(function () {
         var $formulario = $(this);
         var $cantidad = $formulario.find('input[type=number]');
         var stockMaximo = parseInt($cantidad.attr('max'), 10);
 
+        // Lee la cantidad que está en la casilla
         function leerCantidad() {
             return parseInt($cantidad.val(), 10);
         }
 
+        // Guarda la cantidad y la página se actualiza con los nuevos totales
         function guardarCantidad(cantidad) {
             $cantidad.val(cantidad);
             $formulario[0].submit();
         }
 
+        // El botón + suma uno, sin pasarse de lo que hay en stock
         $formulario.find('.mas').on('click', function () {
             if (leerCantidad() < stockMaximo) {
                 guardarCantidad(leerCantidad() + 1);
             }
         });
 
+        // El botón - resta uno y no baja de 1
         $formulario.find('.menos').on('click', function () {
             if (leerCantidad() > 1) {
                 guardarCantidad(leerCantidad() - 1);
             }
         });
 
+        // Si se escribe la cantidad a mano, también se guarda
         $cantidad.on('change', function () {
             $formulario[0].submit();
         });

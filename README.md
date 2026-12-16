@@ -64,6 +64,7 @@ enviar correos reales se llenan `MAIL_USER`, `MAIL_PASS` (contraseña de aplicac
 lifty/
 ├── index.php          Punto de entrada (lleva al catálogo)
 ├── lifty_bd.sql       Base de datos completa
+├── .htaccess          Impide descargar .env, el .sql y la configuración
 ├── Controller/        Controladores (reciben formularios, validan, llaman al Model)
 ├── Model/             Acceso a datos: solo llamadas a procedimientos almacenados
 └── View/
@@ -72,7 +73,7 @@ lifty/
     ├── layoutTienda.php    Encabezado, pie y tarjetas de la tienda
     ├── Inicio/ Personal/ Catalogo/ Inventario/ Pedidos/ Reportes/
     ├── Template/           Plantillas de correo
-    └── assets/             css y js propios; libs/ contiene la plantilla
+    └── assets/             css/ y js/ propios, img/ y libs/ (la plantilla)
 ```
 
 ## Estándar de programación
@@ -87,6 +88,10 @@ lifty/
 - Todo acceso a la base de datos pasa por `Procedimiento()` de `ConfigModel.php`, que escapa
   los parámetros. Las contraseñas se guardan con `password_hash`.
 - Todo formulario privado lleva `<?php CampoCsrf(); ?>`.
+- Cada controlador se ordena en bloques comentados: consultas, validaciones y acciones.
+- CSS y JavaScript en archivos externos: `lifty.css` (común), `tienda.css`, `admin.css` y
+  `acceso.css`; `validacion.js` (reglas de formularios), `general.js` (comportamientos comunes)
+  y un archivo por pantalla.
 - Código autoexplicativo con nombres descriptivos en español; solo se comenta lo que no se
   entiende leyéndolo (reglas de negocio y seguridad).
 

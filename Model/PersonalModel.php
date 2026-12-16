@@ -1,6 +1,8 @@
 <?php
+// Usuarios, roles, direcciones y provincias
 include_once __DIR__ . '/ConfigModel.php';
 
+// Datos de un usuario con su rol
 function ConsultarUsuarioModel($consecutivo)
 {
     try {
@@ -17,6 +19,7 @@ function ConsultarUsuarioModel($consecutivo)
     }
 }
 
+// Actualiza los datos propios; devuelve -1 si el correo ya existe
 function ActualizarDatosCuentaModel($consecutivo, $nombre, $apellido1, $apellido2, $correoElectronico, $telefono)
 {
     try {
@@ -37,6 +40,7 @@ function ActualizarDatosCuentaModel($consecutivo, $nombre, $apellido1, $apellido
     }
 }
 
+// Lista de usuarios para el administrador
 function ConsultarUsuariosModel()
 {
     try {
@@ -53,6 +57,7 @@ function ConsultarUsuariosModel()
     }
 }
 
+// Activa o inactiva una cuenta
 function ActualizarEstadoUsuarioModel($consecutivo, $estado)
 {
     try {
@@ -69,6 +74,7 @@ function ActualizarEstadoUsuarioModel($consecutivo, $estado)
     }
 }
 
+// Direcciones activas de un cliente
 function ConsultarDireccionesModel($consecutivoUsuario)
 {
     try {
@@ -85,6 +91,7 @@ function ConsultarDireccionesModel($consecutivoUsuario)
     }
 }
 
+// Agrega una dirección de entrega
 function RegistrarDireccionModel($consecutivoUsuario, $consecutivoProvincia, $canton, $distrito, $detalle, $codigoPostal)
 {
     try {
@@ -102,6 +109,7 @@ function RegistrarDireccionModel($consecutivoUsuario, $consecutivoProvincia, $ca
     }
 }
 
+// Actualiza una dirección propia
 function ActualizarDireccionModel($consecutivo, $consecutivoUsuario, $consecutivoProvincia, $canton, $distrito, $detalle, $codigoPostal)
 {
     try {
@@ -119,6 +127,7 @@ function ActualizarDireccionModel($consecutivo, $consecutivoUsuario, $consecutiv
     }
 }
 
+// La dirección no se borra, solo queda inactiva
 function InactivarDireccionModel($consecutivo, $consecutivoUsuario)
 {
     try {
@@ -135,6 +144,7 @@ function InactivarDireccionModel($consecutivo, $consecutivoUsuario)
     }
 }
 
+// Roles para la lista desplegable
 function ConsultarRolesModel()
 {
     try {
@@ -149,6 +159,7 @@ function ConsultarRolesModel()
     }
 }
 
+// Crea un usuario con el rol elegido por el administrador
 function RegistrarUsuarioAdminModel($nombre, $apellido1, $apellido2, $correoElectronico, $telefono, $contrasennaHash, $consecutivoRol)
 {
     try {
@@ -167,6 +178,7 @@ function RegistrarUsuarioAdminModel($nombre, $apellido1, $apellido2, $correoElec
     }
 }
 
+// Actualiza datos, rol y estado de un usuario
 function ActualizarUsuarioAdminModel($consecutivo, $nombre, $apellido1, $apellido2, $correoElectronico, $telefono, $consecutivoRol, $estado)
 {
     try {
@@ -185,6 +197,7 @@ function ActualizarUsuarioAdminModel($consecutivo, $nombre, $apellido1, $apellid
     }
 }
 
+// Provincias para la lista desplegable
 function ConsultarProvinciasModel()
 {
     try {

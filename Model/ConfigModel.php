@@ -1,5 +1,7 @@
 <?php
+// Conexión a MySQL y funciones comunes de todos los modelos
 
+// Carga las variables del archivo .env, si existe
 function CargarEntorno()
 {
     $archivo = __DIR__ . '/../.env';
@@ -26,6 +28,7 @@ function CargarEntorno()
 
 CargarEntorno();
 
+// Abre la conexión; sin .env usa 127.0.0.1:3307, root sin contraseña y lifty_bd
 function Conectar()
 {
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -42,11 +45,13 @@ function Conectar()
     return $context;
 }
 
+// Cierra la conexión
 function Cerrar($context)
 {
     $context -> close();
 }
 
+// Escapa un valor antes de incluirlo en la consulta
 function ParametroSql($context, $valor)
 {
     if ($valor === null) {
@@ -58,6 +63,7 @@ function ParametroSql($context, $valor)
     return "'" . $context -> real_escape_string((string) $valor) . "'";
 }
 
+// Ejecuta un procedimiento almacenado y devuelve las filas
 function Procedimiento($context, $nombre, $parametros = [])
 {
     $lista = [];
@@ -86,18 +92,21 @@ function Procedimiento($context, $nombre, $parametros = [])
     return $data;
 }
 
+// Devuelve solo la primera fila, o null si no hay resultados
 function ProcedimientoFila($context, $nombre, $parametros = [])
 {
     $data = Procedimiento($context, $nombre, $parametros);
     return count($data) > 0 ? $data[0] : null;
 }
 
+// Para procedimientos que responden si la operación se hizo
 function ProcedimientoBooleano($context, $nombre, $parametros = [])
 {
     $fila = ProcedimientoFila($context, $nombre, $parametros);
     return $fila !== null && (bool) reset($fila);
 }
 
+// Guarda el error en la tabla terror junto con el usuario conectado
 function RegistrarError($exc, $accion)
 {
     try {
@@ -110,5 +119,20 @@ function RegistrarError($exc, $accion)
     }
     catch (Exception $excepcion) {
         error_log('Lifty: no se pudo registrar el error de ' . $accion . ': ' . $exc -> getMessage());
+    }
+}
+
+// Estados para las listas: con 0 Activo/Inactivo, con 1 los de pedido
+function ConsultarEstadosModel($dePedido)
+{
+    try {
+        $context = Conectar();
+        $data = Procedimiento($context, 'spConsultarEstados', [(int) $dePedido]);
+        Cerrar($context);
+        return $data;
+    }
+    catch (Exception $exc) {
+        RegistrarError($exc, 'ConsultarEstadosModel');
+        return [];
     }
 }

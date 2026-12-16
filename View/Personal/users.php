@@ -138,8 +138,7 @@ $roles = ConsultarRoles();
                         <div class="col-6" id="grupoEstadoUsuario">
                             <label class="form-label" for="txtEstado">Estado</label>
                             <select id="txtEstado" name="txtEstado" class="form-select">
-                                <option value="1">Activo</option>
-                                <option value="0">Inactivo</option>
+                                <?php OpcionesEstado(); ?>
                             </select>
                         </div>
                         <div class="col-12">

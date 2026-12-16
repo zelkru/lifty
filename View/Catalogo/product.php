@@ -1,7 +1,7 @@
 <?php
 include_once __DIR__ . '/../layoutInterno.php';
 include_once __DIR__ . '/../../Controller/CatalogoController.php';
-include_once __DIR__ . '/../../Controller/PedidosController.php';
+include_once __DIR__ . '/../../Controller/CarritoController.php';
 
 $producto = ConsultarDetalleProducto((int) ($_GET['id'] ?? 0));
 
@@ -14,7 +14,7 @@ if (!$producto) {
 <!DOCTYPE html>
 <html lang="es">
 
-<?php IncludeCSS(Texto($producto['Nombre']) . ' - Lifty'); ?>
+<?php IncludeCSS($producto['Nombre'] . ' - Lifty'); ?>
 
 <body>
 
@@ -50,7 +50,7 @@ if (!$producto) {
                         <?php if (count($producto['Variantes']) == 0 || !$producto['HayStock']) { ?>
                             <div class="alert alert-secondary mb-0"><i class="ti ti-info-circle"></i> Este producto está agotado por el momento.</div>
                         <?php } else { ?>
-                            <form action="" method="POST" class="validar" novalidate>
+                            <form action="" method="POST" id="formAgregarCarrito" class="validar" novalidate>
                                 <?php CampoCsrf(); ?>
                                 <input type="hidden" name="txtProducto" value="<?php echo $producto['Consecutivo']; ?>">
 
@@ -65,8 +65,8 @@ if (!$producto) {
                                                     <strong><?php echo Texto($variante['Presentacion']); ?></strong>
                                                     <span class="price"><?php echo Dinero($variante['Precio']); ?></span>
                                                 </div>
-                                                <div class="small <?php echo $variante['Stock'] < 1 ? 'text-danger' : ($variante['Stock'] <= 5 ? 'text-warning' : 'text-secondary'); ?>">
-                                                    <?php echo $variante['Stock'] < 1 ? 'Agotado' : ($variante['Stock'] <= 5 ? 'Quedan ' . $variante['Stock'] : $variante['Stock'] . ' disponibles'); ?>
+                                                <div class="small <?php echo $variante['Stock'] < 1 ? 'text-danger' : ($variante['Stock'] <= UMBRAL_STOCK_BAJO ? 'text-warning' : 'text-secondary'); ?>">
+                                                    <?php echo $variante['Stock'] < 1 ? 'Agotado' : ($variante['Stock'] <= UMBRAL_STOCK_BAJO ? 'Quedan ' . $variante['Stock'] : $variante['Stock'] . ' disponibles'); ?>
                                                     &middot; SKU <?php echo Texto($variante['Sku']); ?>
                                                 </div>
                                             </label>

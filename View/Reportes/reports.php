@@ -1,5 +1,4 @@
 <?php
-// Reportes
 include_once __DIR__ . '/../layoutInterno.php';
 include_once __DIR__ . '/../../Controller/ReportesController.php';
 include_once __DIR__ . '/../../Controller/PedidosController.php';

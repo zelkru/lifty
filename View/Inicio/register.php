@@ -1,5 +1,4 @@
 <?php
-// Registro de clientes
 include_once __DIR__ . '/../layoutExterno.php';
 include_once __DIR__ . '/../../Controller/InicioController.php';
 

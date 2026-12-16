@@ -1,5 +1,4 @@
 <?php
-// Catálogo, con buscador y filtros
 include_once __DIR__ . '/../layoutInterno.php';
 include_once __DIR__ . '/../../Controller/CatalogoController.php';
 

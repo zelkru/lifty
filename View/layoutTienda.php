@@ -1,7 +1,6 @@
 <?php
 // Componentes de la tienda pública: tarjetas de producto, encabezado y pie de página
 
-// Arma la ruta de la imagen, sea un enlace o un archivo
 function ImagenUrl($imagen)
 {
     if ($imagen == '') {
@@ -13,7 +12,6 @@ function ImagenUrl($imagen)
     return '../assets/img/productos/' . rawurlencode($imagen);
 }
 
-// Arma la tarjeta de cada producto
 function TarjetaProducto($producto)
 {
     $agotado = $producto['StockTotal'] <= 0 ? '<span class="agotado">Agotado</span>' : '';
@@ -32,7 +30,6 @@ function TarjetaProducto($producto)
         </a>';
 }
 
-// Muestra la foto del producto, o el nombre si no tiene
 function ArteProducto($imagen, $categoria, $marca, $nombre)
 {
     if ($imagen != '') {
@@ -55,7 +52,6 @@ function Palabras($texto, $claseUltima = '', $clasePrimera = '')
     return $html;
 }
 
-// Escoge el ícono de cada categoría
 function IconoCategoria($nombre)
 {
     $iconos = ['suplement' => 'ti-pill', 'ropa' => 'ti-shirt', 'snack' => 'ti-cookie', 'bebida' => 'ti-bottle', 'accesorio' => 'ti-barbell'];
@@ -67,7 +63,6 @@ function IconoCategoria($nombre)
     return 'ti-tag';
 }
 
-// Muestra el menú de la tienda
 function MostrarHeaderTienda()
 {
     $cantidad = EsCliente() ? count($_SESSION['Carrito'] ?? []) : 0;
@@ -133,7 +128,6 @@ function MostrarHeaderTienda()
     ';
 }
 
-// Muestra el pie de la tienda
 function MostrarFooterTienda()
 {
     $categorias = '';

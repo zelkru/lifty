@@ -10,7 +10,6 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 -- Tablas
 
--- Errores del sistema
 CREATE TABLE `terror` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `MensajeError` varchar(8000) DEFAULT NULL,
@@ -20,7 +19,6 @@ CREATE TABLE `terror` (
   PRIMARY KEY (`Consecutivo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Estados generales y de pedido
 CREATE TABLE `testado` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `Nombre` varchar(50) NOT NULL,
@@ -28,7 +26,6 @@ CREATE TABLE `testado` (
   UNIQUE KEY `UK_testado_Nombre` (`Nombre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Provincias
 CREATE TABLE `tprovincia` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `Nombre` varchar(50) NOT NULL,
@@ -36,14 +33,12 @@ CREATE TABLE `tprovincia` (
   UNIQUE KEY `UK_tprovincia_Nombre` (`Nombre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Roles: cliente y administrador
 CREATE TABLE `trol` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `NombreRol` varchar(50) NOT NULL,
   PRIMARY KEY (`Consecutivo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Cuentas de usuario
 CREATE TABLE `tusuario` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `Nombre` varchar(50) NOT NULL,
@@ -63,7 +58,6 @@ CREATE TABLE `tusuario` (
   CONSTRAINT `FK_tusuario_ConsecutivoEstado` FOREIGN KEY (`ConsecutivoEstado`) REFERENCES `testado` (`Consecutivo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Direcciones de entrega de cada cliente
 CREATE TABLE `tdireccion` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `ConsecutivoUsuario` int NOT NULL,
@@ -82,7 +76,6 @@ CREATE TABLE `tdireccion` (
   CONSTRAINT `FK_tdireccion_ConsecutivoProvincia` FOREIGN KEY (`ConsecutivoProvincia`) REFERENCES `tprovincia` (`Consecutivo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Categorías de productos
 CREATE TABLE `tcategoria` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `Nombre` varchar(50) NOT NULL,
@@ -94,7 +87,6 @@ CREATE TABLE `tcategoria` (
   CONSTRAINT `FK_tcategoria_ConsecutivoEstado` FOREIGN KEY (`ConsecutivoEstado`) REFERENCES `testado` (`Consecutivo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Marcas
 CREATE TABLE `tmarca` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `Nombre` varchar(50) NOT NULL,
@@ -106,7 +98,6 @@ CREATE TABLE `tmarca` (
   CONSTRAINT `FK_tmarca_ConsecutivoEstado` FOREIGN KEY (`ConsecutivoEstado`) REFERENCES `testado` (`Consecutivo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Productos
 CREATE TABLE `tproducto` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `ConsecutivoCategoria` int NOT NULL,
@@ -126,7 +117,6 @@ CREATE TABLE `tproducto` (
   CONSTRAINT `FK_tproducto_ConsecutivoEstado` FOREIGN KEY (`ConsecutivoEstado`) REFERENCES `testado` (`Consecutivo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Presentaciones de cada producto, con precio y stock
 CREATE TABLE `tvariante` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `ConsecutivoProducto` int NOT NULL,
@@ -143,7 +133,6 @@ CREATE TABLE `tvariante` (
   CONSTRAINT `FK_tvariante_ConsecutivoEstado` FOREIGN KEY (`ConsecutivoEstado`) REFERENCES `testado` (`Consecutivo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Métodos de pago
 CREATE TABLE `tmetodopago` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `Nombre` varchar(50) NOT NULL,
@@ -154,7 +143,6 @@ CREATE TABLE `tmetodopago` (
   CONSTRAINT `FK_tmetodopago_ConsecutivoEstado` FOREIGN KEY (`ConsecutivoEstado`) REFERENCES `testado` (`Consecutivo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Encabezado de cada pedido
 CREATE TABLE `tpedido` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `ConsecutivoUsuario` int NOT NULL,
@@ -177,7 +165,6 @@ CREATE TABLE `tpedido` (
   CONSTRAINT `FK_tpedido_ConsecutivoEstado` FOREIGN KEY (`ConsecutivoEstado`) REFERENCES `testado` (`Consecutivo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Productos de cada pedido
 CREATE TABLE `tdetallepedido` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `ConsecutivoPedido` int NOT NULL,
@@ -384,7 +371,6 @@ UPDATE tvariante SET Stock = Stock - 1 WHERE Consecutivo = 42;
 
 DELIMITER ;;
 
--- Guarda un error
 DROP PROCEDURE IF EXISTS spRegistrarError;;
 CREATE PROCEDURE spRegistrarError(pMensajeError varchar(8000), pAccion varchar(255), pConsecutivoUsuario int)
 BEGIN
@@ -394,7 +380,6 @@ END;;
 
 -- Usuarios y seguridad
 
--- Crea la cuenta de un cliente
 DROP PROCEDURE IF EXISTS spRegistrarUsuario;;
 CREATE PROCEDURE spRegistrarUsuario(pNombre varchar(50), pApellido1 varchar(50), pApellido2 varchar(50),
 	pCorreoElectronico varchar(100), pTelefono varchar(20), pContrasenna varchar(255))
@@ -404,7 +389,6 @@ BEGIN
 	SELECT LAST_INSERT_ID() AS Consecutivo;
 END;;
 
--- Busca la cuenta para iniciar sesión
 DROP PROCEDURE IF EXISTS spIniciarSesionUsuario;;
 CREATE PROCEDURE spIniciarSesionUsuario(pCorreoElectronico varchar(100))
 BEGIN
@@ -416,7 +400,6 @@ BEGIN
 	   AND U.ConsecutivoEstado = 1;
 END;;
 
--- Busca el correo para recuperar la contraseña
 DROP PROCEDURE IF EXISTS spConsultarCorreo;;
 CREATE PROCEDURE spConsultarCorreo(pCorreoElectronico varchar(100))
 BEGIN
@@ -425,14 +408,12 @@ BEGIN
 	WHERE  CorreoElectronico = pCorreoElectronico AND ConsecutivoEstado = 1;
 END;;
 
--- Trae la contraseña encriptada
 DROP PROCEDURE IF EXISTS spConsultarContrasenna;;
 CREATE PROCEDURE spConsultarContrasenna(pConsecutivo int)
 BEGIN
 	SELECT Contrasenna FROM tusuario WHERE Consecutivo = pConsecutivo;
 END;;
 
--- Cambia la contraseña
 DROP PROCEDURE IF EXISTS spActualizarContrasenna;;
 CREATE PROCEDURE spActualizarContrasenna(pConsecutivo int, pContrasenna varchar(255))
 BEGIN
@@ -440,7 +421,6 @@ BEGIN
 	SELECT ROW_COUNT() > 0 AS Actualizado;
 END;;
 
--- Datos y rol de un usuario
 DROP PROCEDURE IF EXISTS spConsultarUsuario;;
 CREATE PROCEDURE spConsultarUsuario(pConsecutivo int)
 BEGIN
@@ -451,7 +431,6 @@ BEGIN
 	WHERE  U.Consecutivo = pConsecutivo;
 END;;
 
--- El usuario edita sus datos
 DROP PROCEDURE IF EXISTS spActualizarDatosCuenta;;
 CREATE PROCEDURE spActualizarDatosCuenta(pConsecutivo int, pNombre varchar(50), pApellido1 varchar(50),
 	pApellido2 varchar(50), pCorreoElectronico varchar(100), pTelefono varchar(20))
@@ -463,7 +442,6 @@ BEGIN
 	SELECT 1 AS Actualizado;
 END;;
 
--- Lista de usuarios
 DROP PROCEDURE IF EXISTS spConsultarUsuarios;;
 CREATE PROCEDURE spConsultarUsuarios()
 BEGIN
@@ -474,7 +452,6 @@ BEGIN
 	ORDER BY U.Consecutivo;
 END;;
 
--- Activa o inactiva una cuenta
 DROP PROCEDURE IF EXISTS spActualizarEstadoUsuario;;
 CREATE PROCEDURE spActualizarEstadoUsuario(pConsecutivo int, pEstado tinyint)
 BEGIN
@@ -482,14 +459,12 @@ BEGIN
 	SELECT ROW_COUNT() > 0 AS Actualizado;
 END;;
 
--- Lista de roles
 DROP PROCEDURE IF EXISTS spConsultarRoles;;
 CREATE PROCEDURE spConsultarRoles()
 BEGIN
 	SELECT Consecutivo, NombreRol FROM trol ORDER BY Consecutivo;
 END;;
 
--- El administrador crea un usuario
 DROP PROCEDURE IF EXISTS spRegistrarUsuarioAdmin;;
 CREATE PROCEDURE spRegistrarUsuarioAdmin(pNombre varchar(50), pApellido1 varchar(50), pApellido2 varchar(50),
 	pCorreoElectronico varchar(100), pTelefono varchar(20), pContrasenna varchar(255), pConsecutivoRol int)
@@ -499,7 +474,6 @@ BEGIN
 	SELECT LAST_INSERT_ID() AS Consecutivo;
 END;;
 
--- El administrador edita un usuario
 DROP PROCEDURE IF EXISTS spActualizarUsuarioAdmin;;
 CREATE PROCEDURE spActualizarUsuarioAdmin(pConsecutivo int, pNombre varchar(50), pApellido1 varchar(50), pApellido2 varchar(50),
 	pCorreoElectronico varchar(100), pTelefono varchar(20), pConsecutivoRol int, pEstado tinyint)
@@ -514,7 +488,6 @@ END;;
 
 -- Direcciones
 
--- Direcciones activas de un cliente
 DROP PROCEDURE IF EXISTS spConsultarDirecciones;;
 CREATE PROCEDURE spConsultarDirecciones(pConsecutivoUsuario int)
 BEGIN
@@ -525,7 +498,6 @@ BEGIN
 	ORDER BY D.Consecutivo;
 END;;
 
--- Agrega una dirección
 DROP PROCEDURE IF EXISTS spRegistrarDireccion;;
 CREATE PROCEDURE spRegistrarDireccion(pConsecutivoUsuario int, pConsecutivoProvincia int, pCanton varchar(50),
 	pDistrito varchar(50), pDetalle varchar(250), pCodigoPostal varchar(10))
@@ -535,7 +507,6 @@ BEGIN
 	SELECT LAST_INSERT_ID() AS Consecutivo;
 END;;
 
--- Edita una dirección propia
 DROP PROCEDURE IF EXISTS spActualizarDireccion;;
 CREATE PROCEDURE spActualizarDireccion(pConsecutivo int, pConsecutivoUsuario int, pConsecutivoProvincia int,
 	pCanton varchar(50), pDistrito varchar(50), pDetalle varchar(250), pCodigoPostal varchar(10))
@@ -547,7 +518,6 @@ BEGIN
 	SELECT 1 AS Actualizado;
 END;;
 
--- Inactiva una dirección propia
 DROP PROCEDURE IF EXISTS spInactivarDireccion;;
 CREATE PROCEDURE spInactivarDireccion(pConsecutivo int, pConsecutivoUsuario int)
 BEGIN
@@ -556,7 +526,6 @@ BEGIN
 	SELECT ROW_COUNT() > 0 AS Actualizado;
 END;;
 
--- Lista de provincias
 DROP PROCEDURE IF EXISTS spConsultarProvincias;;
 CREATE PROCEDURE spConsultarProvincias()
 BEGIN
@@ -565,7 +534,7 @@ END;;
 
 -- Categorias y marcas
 
--- Trae los estados, los generales o los de pedido
+-- Trae los estados: con 0 Activo e Inactivo, con 1 los de pedido
 DROP PROCEDURE IF EXISTS spConsultarEstados;;
 CREATE PROCEDURE spConsultarEstados(pDePedido tinyint)
 BEGIN
@@ -575,7 +544,6 @@ BEGIN
 	ORDER BY Consecutivo;
 END;;
 
--- Lista de categorías
 DROP PROCEDURE IF EXISTS spConsultarCategorias;;
 CREATE PROCEDURE spConsultarCategorias(pSoloActivas tinyint)
 BEGIN
@@ -585,7 +553,6 @@ BEGIN
 	ORDER BY Consecutivo;
 END;;
 
--- Crea una categoría
 DROP PROCEDURE IF EXISTS spRegistrarCategoria;;
 CREATE PROCEDURE spRegistrarCategoria(pNombre varchar(50), pDescripcion varchar(150))
 BEGIN
@@ -593,7 +560,6 @@ BEGIN
 	SELECT LAST_INSERT_ID() AS Consecutivo;
 END;;
 
--- Edita una categoría
 DROP PROCEDURE IF EXISTS spActualizarCategoria;;
 CREATE PROCEDURE spActualizarCategoria(pConsecutivo int, pNombre varchar(50), pDescripcion varchar(150), pEstado tinyint)
 BEGIN
@@ -602,7 +568,6 @@ BEGIN
 	SELECT 1 AS Actualizado;
 END;;
 
--- Lista de marcas
 DROP PROCEDURE IF EXISTS spConsultarMarcas;;
 CREATE PROCEDURE spConsultarMarcas(pSoloActivas tinyint)
 BEGIN
@@ -612,7 +577,6 @@ BEGIN
 	ORDER BY Consecutivo;
 END;;
 
--- Crea una marca
 DROP PROCEDURE IF EXISTS spRegistrarMarca;;
 CREATE PROCEDURE spRegistrarMarca(pNombre varchar(50), pDescripcion varchar(150))
 BEGIN
@@ -620,7 +584,6 @@ BEGIN
 	SELECT LAST_INSERT_ID() AS Consecutivo;
 END;;
 
--- Edita una marca
 DROP PROCEDURE IF EXISTS spActualizarMarca;;
 CREATE PROCEDURE spActualizarMarca(pConsecutivo int, pNombre varchar(50), pDescripcion varchar(150), pEstado tinyint)
 BEGIN
@@ -631,7 +594,6 @@ END;;
 
 -- Productos y variantes
 
--- Productos para el inventario
 DROP PROCEDURE IF EXISTS spConsultarProductosAdmin;;
 CREATE PROCEDURE spConsultarProductosAdmin()
 BEGIN
@@ -647,7 +609,6 @@ BEGIN
 	ORDER BY P.Consecutivo DESC;
 END;;
 
--- Productos visibles en la tienda, con filtros y por páginas
 DROP PROCEDURE IF EXISTS spConsultarCatalogo;;
 CREATE PROCEDURE spConsultarCatalogo(pConsecutivoCategoria int, pConsecutivoMarca int, pBusqueda varchar(100),
 	pLimite int, pDesplazamiento int)
@@ -668,7 +629,6 @@ BEGIN
 	LIMIT pLimite OFFSET pDesplazamiento;
 END;;
 
--- Total de productos del filtro
 DROP PROCEDURE IF EXISTS spContarCatalogo;;
 CREATE PROCEDURE spContarCatalogo(pConsecutivoCategoria int, pConsecutivoMarca int, pBusqueda varchar(100))
 BEGIN
@@ -683,7 +643,6 @@ BEGIN
 	   AND (pBusqueda = '' OR P.Nombre LIKE CONCAT('%', pBusqueda, '%'));
 END;;
 
--- Datos de un producto
 DROP PROCEDURE IF EXISTS spConsultarProducto;;
 CREATE PROCEDURE spConsultarProducto(pConsecutivo int)
 BEGIN
@@ -697,7 +656,6 @@ BEGIN
 	WHERE  P.Consecutivo = pConsecutivo;
 END;;
 
--- Crea un producto
 DROP PROCEDURE IF EXISTS spRegistrarProducto;;
 CREATE PROCEDURE spRegistrarProducto(pConsecutivoCategoria int, pConsecutivoMarca int, pNombre varchar(100),
 	pDescripcion text, pImagen varchar(255))
@@ -723,7 +681,6 @@ BEGIN
 	SELECT 1 AS Actualizado;
 END;;
 
--- Presentaciones de un producto
 DROP PROCEDURE IF EXISTS spConsultarVariantes;;
 CREATE PROCEDURE spConsultarVariantes(pConsecutivoProducto int, pSoloActivas tinyint)
 BEGIN
@@ -733,7 +690,6 @@ BEGIN
 	ORDER BY Consecutivo;
 END;;
 
--- Datos de una presentación
 DROP PROCEDURE IF EXISTS spConsultarVariante;;
 CREATE PROCEDURE spConsultarVariante(pConsecutivo int)
 BEGIN
@@ -746,7 +702,6 @@ BEGIN
 	WHERE  V.Consecutivo = pConsecutivo;
 END;;
 
--- Crea una presentación
 DROP PROCEDURE IF EXISTS spRegistrarVariante;;
 CREATE PROCEDURE spRegistrarVariante(pConsecutivoProducto int, pSku varchar(30), pPresentacion varchar(100),
 	pPrecio decimal(10,2), pStock int)
@@ -756,7 +711,6 @@ BEGIN
 	SELECT LAST_INSERT_ID() AS Consecutivo;
 END;;
 
--- Edita una presentación
 DROP PROCEDURE IF EXISTS spActualizarVariante;;
 CREATE PROCEDURE spActualizarVariante(pConsecutivo int, pSku varchar(30), pPresentacion varchar(100),
 	pPrecio decimal(10,2), pStock int, pEstado tinyint)
@@ -769,7 +723,6 @@ END;;
 
 -- Metodos de pago
 
--- Lista de métodos de pago
 DROP PROCEDURE IF EXISTS spConsultarMetodosPago;;
 CREATE PROCEDURE spConsultarMetodosPago(pSoloActivos tinyint)
 BEGIN
@@ -779,7 +732,6 @@ BEGIN
 	ORDER BY Consecutivo;
 END;;
 
--- Activa o inactiva un método de pago
 DROP PROCEDURE IF EXISTS spActualizarEstadoMetodoPago;;
 CREATE PROCEDURE spActualizarEstadoMetodoPago(pConsecutivo int, pEstado tinyint)
 BEGIN
@@ -789,7 +741,6 @@ END;;
 
 -- Pedidos
 
--- Crea el encabezado del pedido
 DROP PROCEDURE IF EXISTS spRegistrarPedido;;
 CREATE PROCEDURE spRegistrarPedido(pConsecutivoUsuario int, pConsecutivoDireccion int, pConsecutivoMetodoPago int,
 	pSubtotal decimal(10,2), pImpuesto decimal(10,2), pCostoEnvio decimal(10,2), pTotal decimal(10,2))
@@ -799,7 +750,6 @@ BEGIN
 	SELECT LAST_INSERT_ID() AS Consecutivo;
 END;;
 
--- Agrega un producto al pedido
 DROP PROCEDURE IF EXISTS spRegistrarDetallePedido;;
 CREATE PROCEDURE spRegistrarDetallePedido(pConsecutivoPedido int, pConsecutivoVariante int, pCantidad int, pPrecioUnitario decimal(10,2))
 BEGIN
@@ -843,7 +793,6 @@ BEGIN
 	END IF;
 END;;
 
--- Pedidos de un cliente, o todos si se manda un 0
 DROP PROCEDURE IF EXISTS spConsultarPedidos;;
 CREATE PROCEDURE spConsultarPedidos(pConsecutivoUsuario int)
 BEGIN
@@ -858,7 +807,6 @@ BEGIN
 	ORDER BY P.Consecutivo DESC;
 END;;
 
--- Encabezado y dirección de un pedido
 DROP PROCEDURE IF EXISTS spConsultarPedido;;
 CREATE PROCEDURE spConsultarPedido(pConsecutivo int)
 BEGIN
@@ -875,7 +823,6 @@ BEGIN
 	WHERE  P.Consecutivo = pConsecutivo;
 END;;
 
--- Productos de un pedido
 DROP PROCEDURE IF EXISTS spConsultarDetallePedido;;
 CREATE PROCEDURE spConsultarDetallePedido(pConsecutivoPedido int)
 BEGIN
@@ -887,7 +834,7 @@ BEGIN
 	WHERE  D.ConsecutivoPedido = pConsecutivoPedido;
 END;;
 
--- Cambia el estado. Si se cancela un pedido pagado, el stock se devuelve
+-- Cambia el estado. Si se cancela un pedido pagado, devuelve el stock
 DROP PROCEDURE IF EXISTS spActualizarEstadoPedido;;
 CREATE PROCEDURE spActualizarEstadoPedido(pConsecutivo int, pEstadoPedido varchar(20))
 BEGIN
@@ -917,7 +864,6 @@ END;;
 
 -- Reportes
 
--- Reporte de pedidos por estado
 DROP PROCEDURE IF EXISTS spReportePedidosPorEstado;;
 CREATE PROCEDURE spReportePedidosPorEstado()
 BEGIN
@@ -928,7 +874,6 @@ BEGIN
 	ORDER BY E.Consecutivo;
 END;;
 
--- Reporte de presentaciones con poco stock
 DROP PROCEDURE IF EXISTS spReporteStockBajo;;
 CREATE PROCEDURE spReporteStockBajo(pUmbral int)
 BEGIN
@@ -939,7 +884,6 @@ BEGIN
 	ORDER BY V.Stock, P.Nombre;
 END;;
 
--- Totales del panel
 DROP PROCEDURE IF EXISTS spConsultarResumen;;
 CREATE PROCEDURE spConsultarResumen()
 BEGIN

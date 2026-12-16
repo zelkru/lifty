@@ -16,7 +16,7 @@ Proyecto del curso **Ambiente Web Cliente Servidor** (SC-502).
 ## Stack
 
 - PHP sobre Apache, arquitectura MVC
-- MySQL / MariaDB con procedimientos almacenados
+- MySQL con procedimientos almacenados
 - HTML5, CSS3, JavaScript y jQuery (jQuery Validate)
 - Bootstrap 5.3 y Tabler Icons
 - PHPMailer para el correo
@@ -105,7 +105,7 @@ lifty/
 - Cuenta del usuario y direcciones de entrega.
 - Catálogo público con filtros, detalle con presentaciones (variantes) y carrito.
 - Compra con IVA de 13 %, envío fijo de ₡2.500 y pago simulado (tarjeta o SINPE Móvil);
-  el stock se descuenta al pagar.
+  el pedido solo se crea, ya pagado, si hay existencias; si no, se avisa que está agotado.
 - Administrador: productos, presentaciones y stock, categorías, marcas, métodos de pago,
   pedidos con cambio de estado, usuarios y reportes básicos.
 

@@ -64,35 +64,45 @@ function ConsultarCarrito()
     return ['Lineas' => $lineas, 'Subtotal' => $subtotal, 'Impuesto' => $impuesto, 'Envio' => $envio, 'Total' => $subtotal + $impuesto + $envio];
 }
 
+// El detalle de producto envía ajax=1 y recibe JSON; sin JavaScript se redirige como siempre.
+function ResponderCarrito($mensaje, $tipo, $retorno)
+{
+    if (LeerTexto('ajax') == '1') {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['mensaje' => $mensaje, 'tipo' => $tipo, 'retorno' => $retorno,
+                          'cantidad' => count($_SESSION['Carrito'] ?? [])]);
+        exit();
+    }
+
+    AsignarMensaje($mensaje, $tipo);
+    Redirigir($retorno);
+}
+
 if (isset($_POST['btnAgregarCarrito'])) {
     $variante = LeerEntero('txtVariante');
     $cantidad = LeerEntero('txtCantidad');
     $retorno = '../Catalogo/product.php?id=' . LeerEntero('txtProducto');
 
     if (!EstaAutenticado()) {
-        AsignarMensaje('Inicie sesión o regístrese para agregar productos al carrito.', 'info');
-        Redirigir('../Inicio/login.php');
+        ResponderCarrito('Inicie sesión o regístrese para agregar productos al carrito.', 'info', '../Inicio/login.php');
     }
 
     $datos = ConsultarVarianteModel($variante);
     $enCarrito = $_SESSION['Carrito'][$variante] ?? 0;
 
     if (!EsCliente()) {
-        AsignarMensaje('Solo los clientes pueden comprar.', 'warning');
+        ResponderCarrito('Solo los clientes pueden comprar.', 'warning', $retorno);
     }
     else if (!$datos || $datos['Estado'] != 1 || $datos['EstadoProducto'] != 1 || $cantidad < 1) {
-        AsignarMensaje('Seleccione una presentación disponible y una cantidad válida.', 'danger');
+        ResponderCarrito('Seleccione una presentación disponible y una cantidad válida.', 'danger', $retorno);
     }
     else if ($enCarrito + $cantidad > $datos['Stock']) {
-        AsignarMensaje('No hay suficiente stock. Disponibles: ' . $datos['Stock'] . ($enCarrito > 0 ? ' (ya tiene ' . $enCarrito . ' en el carrito).' : '.'), 'warning');
+        ResponderCarrito('No hay suficiente stock. Disponibles: ' . $datos['Stock'] . ($enCarrito > 0 ? ' (ya tiene ' . $enCarrito . ' en el carrito).' : '.'), 'warning', $retorno);
     }
     else {
         $_SESSION['Carrito'][$variante] = $enCarrito + $cantidad;
-        AsignarMensaje('Se agregó al carrito: ' . $datos['NombreProducto'] . ' (' . $datos['Presentacion'] . ').');
-        $retorno = '../Pedidos/cart.php';
+        ResponderCarrito('Se agregó al carrito: ' . $datos['NombreProducto'] . ' (' . $datos['Presentacion'] . ').', 'success', '../Pedidos/cart.php');
     }
-
-    Redirigir($retorno);
 }
 
 if (isset($_POST['btnActualizarCarrito'])) {

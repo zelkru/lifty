@@ -191,6 +191,7 @@ function MostrarHeader()
                   <a href="../Pedidos/cart.php" class="position-relative btn btn-light btn-icon btn-sm rounded-circle" aria-label="Carrito">
                     <i class="ti ti-shopping-cart"></i>' .
                     ($cantidad > 0 ? '<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary">' . $cantidad . '</span>' : '') . '
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
                   </a>
                 </li>';
     }

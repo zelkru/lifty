@@ -50,7 +50,7 @@ if (!$producto) {
                         <?php if (count($producto['Variantes']) == 0 || !$producto['HayStock']) { ?>
                             <div class="alert alert-secondary mb-0"><i class="ti ti-info-circle"></i> Este producto está agotado por el momento.</div>
                         <?php } else { ?>
-                            <form action="" method="POST" class="validar" novalidate>
+                            <form action="" method="POST" id="formAgregarCarrito" class="validar" novalidate>
                                 <?php CampoCsrf(); ?>
                                 <input type="hidden" name="txtProducto" value="<?php echo $producto['Consecutivo']; ?>">
 

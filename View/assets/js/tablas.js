@@ -1,7 +1,7 @@
 // Maneja la búsqueda, filtros, orden y páginas de las tablas del panel
 $(function () {
 
-    // Lee lo que dice una celda
+    // Lee el dato de una celda para filtrar y ordenar
     function valorDeCelda($celda) {
         var valorGuardado = $celda.attr('data-valor');
         return (valorGuardado !== undefined ? valorGuardado : $celda.text()).toString().trim();

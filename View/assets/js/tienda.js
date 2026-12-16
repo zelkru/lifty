@@ -2,7 +2,7 @@
 $(function () {
     // Activa las animaciones del CSS
     $('html').addClass('js');
-    // Sirve para apagar las animaciones si el equipo tiene activado "reducir movimiento"
+    // Sirve para apagar las animaciones si el dispositivo tiene activado "reducir movimiento"
     var sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var $ventana = $(window);
 

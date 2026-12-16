@@ -1,4 +1,3 @@
-// Controla la cantidad y el aviso según la presentación escogida
 $(function () {
     // Evita pedir más de lo que hay de la presentación escogida
     $('input[name="txtVariante"]').on('change', function () {

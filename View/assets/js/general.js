@@ -68,7 +68,8 @@ $(function () {
         }
         else if (boton && boton.dataset && boton.dataset.nuevo !== undefined) {
             formulario[0].reset();
-            formulario.find('input[type="hidden"]:not([name="tokenCsrf"])').val('');
+            // Solo se limpia el identificador; los demás campos ocultos (como el producto) se conservan
+            formulario.find('[name="txtConsecutivo"]').val('');
         }
     });
 });

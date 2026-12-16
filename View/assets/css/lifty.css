@@ -190,3 +190,15 @@ body { font-family: 'Manrope', system-ui, sans-serif; }
 .auth-split.invertido .auth-art { order: 1; }
 .auth-split.invertido .auth-volver { left: clamp(1.5rem, 5vw, 3rem); }
 @media (max-width: 991.98px) { .auth-split.invertido .auth-form, .auth-split.invertido .auth-art { order: 0; } }
+
+/* Ventanas de SweetAlert2 con los colores de la tienda */
+.swal2-popup { border-radius: 18px; font-family: "Manrope", system-ui, sans-serif; color: #0b0b0e; }
+.swal2-html-container { font-weight: 600; }
+.swal2-actions .swal2-styled.swal2-confirm,
+.swal2-actions .swal2-styled.swal2-cancel { border-radius: 999px; padding: .7rem 1.5rem; font-weight: 800; font-size: .95rem; box-shadow: none; }
+.swal2-actions .swal2-styled.swal2-confirm { background: #ff5a2c; color: #fff; }
+.swal2-actions .swal2-styled.swal2-confirm:hover { background: #ff8a5c; }
+.swal2-actions .swal2-styled.swal2-cancel { background: #f3f0ea; color: #0b0b0e; }
+.swal2-actions .swal2-styled.swal2-cancel:hover { background: #e9e4da; }
+.swal2-actions .swal2-styled:focus-visible { box-shadow: 0 0 0 .2rem rgba(255, 90, 44, .35); }
+.swal2-icon.swal2-question { border-color: #ff5a2c; color: #ff5a2c; }

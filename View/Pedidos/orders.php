@@ -105,7 +105,7 @@ $metodos = ConsultarNombresMetodosPago();
                                     <td class="text-end text-nowrap">
                                         <a href="order.php?id=<?php echo $pedido['Consecutivo']; ?>" class="btn btn-outline-secondary btn-sm"><i class="ti ti-eye"></i> Detalle</a>
                                         <?php if (count($siguientes) > 0) { ?>
-                                            <form action="" method="POST" class="d-inline-flex gap-1 m-0 align-middle">
+                                            <form data-confirm="¿Cambiar el estado de este pedido?" action="" method="POST" class="d-inline-flex gap-1 m-0 align-middle">
                                                 <?php CampoCsrf(); ?>
                                                 <input type="hidden" name="txtConsecutivo" value="<?php echo $pedido['Consecutivo']; ?>">
                                                 <select name="txtEstadoPedido" class="form-select form-select-sm select-auto" aria-label="Nuevo estado">

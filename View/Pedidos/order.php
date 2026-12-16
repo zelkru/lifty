@@ -48,7 +48,7 @@ $indice = array_search($pedido['EstadoPedido'], $pasos);
                     <p>Realizado el <?php echo date('d/m/Y \a \l\a\s H:i', strtotime($pedido['FechaPedido'])); ?></p>
                 </div>
                 <?php if ($esAdmin && count($siguientes) > 0) { ?>
-                    <form action="" method="POST" class="d-flex gap-2 m-0">
+                    <form data-confirm="¿Cambiar el estado de este pedido?" action="" method="POST" class="d-flex gap-2 m-0">
                         <?php CampoCsrf(); ?>
                         <input type="hidden" name="txtConsecutivo" value="<?php echo $pedido['Consecutivo']; ?>">
                         <input type="hidden" name="txtRetorno" value="detalle">

@@ -60,10 +60,30 @@ $(function () {
         });
     });
 
+    // Pide confirmación antes de enviar los formularios con data-confirm
     $(document).on('submit', 'form[data-confirm]', function (evento) {
-        if (!window.confirm($(this).data('confirm'))) {
-            evento.preventDefault();
+        var formulario = this;
+
+        if (formulario.dataset.confirmado) {
+            delete formulario.dataset.confirmado;
+            return;
         }
+
+        evento.preventDefault();
+        var boton = evento.originalEvent ? evento.originalEvent.submitter : null;
+
+        Swal.fire({
+            icon: 'question',
+            text: $(formulario).data('confirm'),
+            showCancelButton: true,
+            confirmButtonText: 'Aceptar',
+            cancelButtonText: 'Cancelar'
+        }).then(function (resultado) {
+            if (resultado.isConfirmed) {
+                formulario.dataset.confirmado = '1';
+                formulario.requestSubmit(boton);
+            }
+        });
     });
 
     document.addEventListener('show.bs.modal', function (evento) {

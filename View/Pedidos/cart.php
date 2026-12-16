@@ -66,7 +66,7 @@ $unidades = array_sum(array_column($carrito['Lineas'], 'Cantidad'));
                             </div>
                             <div class="derecha">
                                 <div class="importe"><?php echo Dinero($linea['Importe']); ?></div>
-                                <form action="" method="POST" class="m-0">
+                                <form action="" method="POST" class="m-0" data-confirm="¿Quitar este producto del carrito?">
                                     <?php CampoCsrf(); ?>
                                     <input type="hidden" name="txtVariante" value="<?php echo $linea['Consecutivo']; ?>">
                                     <button type="submit" name="btnQuitarCarrito" class="quitar"><i class="ti ti-trash"></i> Quitar</button>

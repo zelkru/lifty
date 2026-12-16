@@ -185,10 +185,10 @@ $datosProducto = ['txtConsecutivo' => $producto['Consecutivo'], 'txtNombre' => $
                         </div>
                         <div class="col-12 col-md-4" id="grupoDestacado">
                             <span class="form-label d-block">Destacado</span>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="txtDestacado" name="txtDestacado" value="1">
-                                    <label class="form-check-label" for="txtDestacado">Mostrar como destacado</label>
-                                </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="txtDestacado" name="txtDestacado" value="1">
+                                <label class="form-check-label" for="txtDestacado">Primero en el catálogo (solo uno)</label>
+                            </div>
                         </div>
                         <div class="col-12 col-md-4">
                             <label class="form-label" for="txtEstado">Estado</label>

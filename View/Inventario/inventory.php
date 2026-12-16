@@ -81,7 +81,7 @@ $todasMarcas = ConsultarMarcas();
                                         </span>
                                         <div>
                                             <a href="variants.php?id=<?php echo $producto['Consecutivo']; ?>" class="fw-semibold text-decoration-none"><?php echo Texto($producto['Nombre']); ?></a>
-                                            <?php if ($producto['Destacado'] == 1) { ?><span class="badge text-bg-dark ms-1"><i class="ti ti-star-filled"></i> Portada</span><?php } ?>
+                                            <?php if ($producto['Destacado'] == 1) { ?><span class="badge text-bg-dark ms-1"><i class="ti ti-star-filled"></i> Destacado</span><?php } ?>
                                         </div>
                                     </div>
                                 </td>
@@ -147,10 +147,10 @@ $todasMarcas = ConsultarMarcas();
                         </div>
                         <div class="col-12 col-md-4" id="grupoDestacado">
                             <span class="form-label d-block">Destacado</span>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="txtDestacado" name="txtDestacado" value="1">
-                                    <label class="form-check-label" for="txtDestacado">Mostrar como destacado</label>
-                                </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="txtDestacado" name="txtDestacado" value="1">
+                                <label class="form-check-label" for="txtDestacado">Primero en el catálogo (solo uno)</label>
+                            </div>
                         </div>
                         <div class="col-12 col-md-4" id="grupoEstado">
                             <label class="form-label" for="txtEstado">Estado</label>

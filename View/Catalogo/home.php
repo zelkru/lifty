@@ -17,6 +17,8 @@ $secciones = ConsultarSeccionesInicio();
 
     <main id="content" class="content con-hero">
 
+        <?php MostrarMensaje(); ?>
+
         <section class="hero-x" id="hero">
             <div class="hero-grid">
                 <div>
@@ -47,8 +49,6 @@ $secciones = ConsultarSeccionesInicio();
                 </div>
             </div>
         </div>
-
-        <?php MostrarMensaje(); ?>
 
         <section class="seccion">
             <div class="cat-rapidas">

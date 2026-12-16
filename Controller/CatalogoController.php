@@ -1,41 +1,49 @@
 <?php
+// Lo que usa la tienda: inicio, catálogo y producto
 include_once __DIR__ . '/../Model/InventarioModel.php';
 include_once __DIR__ . '/ConfigController.php';
 
 const PRODUCTOS_POR_PAGINA = 12;
 const PRODUCTOS_POR_CATEGORIA = 4;
 
+// Trae los productos según los filtros
 function ConsultarCatalogo($categoria, $marca, $busqueda, $limite = 12, $desplazamiento = 0)
 {
     return ConsultarCatalogoModel($categoria, $marca, $busqueda, $limite, $desplazamiento);
 }
 
+// Cuenta los productos que salen con esos filtros
 function ContarCatalogo($categoria, $marca, $busqueda)
 {
     return ContarCatalogoModel($categoria, $marca, $busqueda);
 }
 
+// Categorías activas para el menú y los filtros
 function ConsultarFiltrosCategorias()
 {
     return ConsultarCategoriasModel(1);
 }
 
+// Marcas activas para el filtro
 function ConsultarFiltrosMarcas()
 {
     return ConsultarMarcasModel(1);
 }
 
+// Trae el producto solo si se puede mostrar en la tienda
 function ConsultarProductoPublico($consecutivo)
 {
     $producto = ConsultarProductoModel($consecutivo);
     return ($producto && $producto['Estado'] == 1 && $producto['Visible'] == 1) ? $producto : null;
 }
 
+// Presentaciones activas del producto
 function ConsultarVariantesPublicas($consecutivoProducto)
 {
     return ConsultarVariantesModel($consecutivoProducto, 1);
 }
 
+// Prepara todo lo de la página del catálogo
 function ConsultarPaginaCatalogo()
 {
     $busqueda = trim($_GET['q'] ?? '');
@@ -71,6 +79,7 @@ function ConsultarPaginaCatalogo()
     ];
 }
 
+// Arma el enlace sin perder los filtros que ya estaban
 function UrlCatalogo($cambios)
 {
     $parametros = array_merge(['q' => $_GET['q'] ?? '', 'categoria' => $_GET['categoria'] ?? 0, 'marca' => $_GET['marca'] ?? 0, 'pagina' => 1], $cambios);
@@ -81,6 +90,7 @@ function UrlCatalogo($cambios)
     return 'catalog.php' . (count($parametros) ? '?' . http_build_query($parametros) : '');
 }
 
+// En el inicio se muestran algunos productos de cada categoría
 function ConsultarSeccionesInicio()
 {
     $secciones = [];
@@ -94,6 +104,7 @@ function ConsultarSeccionesInicio()
     return $secciones;
 }
 
+// Trae el producto con sus presentaciones y revisa si hay stock
 function ConsultarDetalleProducto($consecutivo)
 {
     $producto = ConsultarProductoPublico($consecutivo);

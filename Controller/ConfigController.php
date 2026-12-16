@@ -1,11 +1,12 @@
 <?php
+// Lo que comparten todos los controladores
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as MailException;
 
 include_once __DIR__ . '/../Model/ConfigModel.php';
 include_once __DIR__ . '/../Model/PersonalModel.php';
 
-// La cookie de sesión no es accesible desde JavaScript
+// Se inicia la sesión y se protege su cookie
 if (session_status() == PHP_SESSION_NONE) {
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
     session_start();
@@ -21,11 +22,13 @@ const ROL_ADMINISTRADOR = 2;
 
 // ---------- Mensajes y formato ----------
 
+// Guarda el aviso que se va a mostrar
 function AsignarMensaje($texto, $tipo = 'success')
 {
     $_SESSION['Mensaje'] = ['Texto' => $texto, 'Tipo' => $tipo];
 }
 
+// Muestra el aviso y lo borra para que no salga otra vez
 function MostrarMensaje()
 {
     if (isset($_SESSION['Mensaje'])) {
@@ -40,7 +43,7 @@ function MostrarMensaje()
     }
 }
 
-// Opciones Activo/Inactivo de testado. Los formularios envían 1 (activo) o 0 (inactivo).
+// Opciones Activo e Inactivo para las listas, traídas de la base
 function OpcionesEstado()
 {
     foreach (ConsultarEstadosModel(0) as $estado) {
@@ -48,17 +51,20 @@ function OpcionesEstado()
     }
 }
 
+// Manda a otra página
 function Redirigir($url)
 {
     header('Location: ' . $url);
     exit();
 }
 
+// Limpia el texto antes de mostrarlo, para que no se pueda meter código
 function Texto($valor)
 {
     return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 }
 
+// Pone el monto en colones
 function Dinero($valor)
 {
     return '₡' . number_format((float) $valor, 0, ',', '.');
@@ -66,11 +72,13 @@ function Dinero($valor)
 
 // ---------- Lectura de formularios ----------
 
+// Lee un texto del formulario
 function LeerTexto($clave)
 {
     return isset($_POST[$clave]) ? trim((string) $_POST[$clave]) : '';
 }
 
+// Lee un número del formulario
 function LeerEntero($clave)
 {
     return isset($_POST[$clave]) ? (int) $_POST[$clave] : 0;
@@ -78,26 +86,31 @@ function LeerEntero($clave)
 
 // ---------- Sesión y permisos ----------
 
+// Revisa si hay alguien con sesión iniciada
 function EstaAutenticado()
 {
     return isset($_SESSION['ConsecutivoUsuario']);
 }
 
+// Revisa si es un administrador
 function EsAdministrador()
 {
     return EstaAutenticado() && $_SESSION['ConsecutivoRol'] == ROL_ADMINISTRADOR;
 }
 
+// Revisa si es un cliente
 function EsCliente()
 {
     return EstaAutenticado() && $_SESSION['ConsecutivoRol'] == ROL_CLIENTE;
 }
 
+// A cada rol lo manda a su página de inicio
 function PaginaInicioRol()
 {
     return EsAdministrador() ? '../Inicio/home.php' : '../Catalogo/home.php';
 }
 
+// Sin sesión no se puede entrar
 function ValidarSesion()
 {
     if (!EstaAutenticado()) {
@@ -105,6 +118,7 @@ function ValidarSesion()
     }
 }
 
+// Páginas que son solo del administrador
 function ValidarAdmin()
 {
     ValidarSesion();
@@ -114,6 +128,7 @@ function ValidarAdmin()
     }
 }
 
+// Páginas que son solo del cliente
 function ValidarCliente()
 {
     ValidarSesion();
@@ -123,7 +138,7 @@ function ValidarCliente()
     }
 }
 
-// Acciones POST reservadas al administrador
+// Acciones que solo puede hacer el administrador
 function ValidarAccionAdmin()
 {
     if (!EsAdministrador()) {
@@ -132,7 +147,7 @@ function ValidarAccionAdmin()
     }
 }
 
-// Si un administrador inactiva la cuenta o le cambia el rol, la sesión abierta se ajusta en la siguiente página.
+// Si inactivan al usuario o le cambian el rol, se nota apenas cambie de página
 function SincronizarSesion()
 {
     $usuario = ConsultarUsuarioModel($_SESSION['ConsecutivoUsuario']);
@@ -158,6 +173,7 @@ if (EstaAutenticado()) {
 
 // ---------- Protección CSRF ----------
 
+// Pone en el formulario un código escondido de seguridad
 function CampoCsrf()
 {
     if (empty($_SESSION['TokenCsrf'])) {
@@ -166,6 +182,7 @@ function CampoCsrf()
     echo '<input type="hidden" name="tokenCsrf" value="' . $_SESSION['TokenCsrf'] . '">';
 }
 
+// Si el formulario no trae ese código, no se procesa
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && EstaAutenticado()) {
     $tokenRecibido = $_POST['tokenCsrf'] ?? '';
     $tokenSesion = $_SESSION['TokenCsrf'] ?? '';
@@ -178,6 +195,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && EstaAutenticado()) {
 
 // ---------- Contraseña temporal y correo ----------
 
+// Crea la contraseña temporal de 8 caracteres
 function GenerarContrasennaTemporal()
 {
     $caracteres = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
@@ -188,10 +206,11 @@ function GenerarContrasennaTemporal()
         $resultado .= $caracteres[random_int(0, strlen($caracteres) - 1)];
     }
 
-    // Siempre incluye una letra y un número, como exige el resto del sistema
+    // Se asegura de que lleve letras y números
     return preg_match('/[A-Za-z]/', $resultado) && preg_match('/\d/', $resultado) ? $resultado : GenerarContrasennaTemporal();
 }
 
+// Llena la plantilla del correo con los datos
 function ArmarPlantilla($archivo, $valores)
 {
     $plantilla = file_get_contents(__DIR__ . '/../View/Template/' . $archivo);
@@ -203,6 +222,7 @@ function ArmarPlantilla($archivo, $valores)
     return $plantilla;
 }
 
+// Envía el correo. Si no hay servidor configurado, solo queda anotado en el log
 function EnviarCorreoElectronico($asunto, $contenido, $destinatario)
 {
     $servidor = getenv('MAIL_HOST') ?: '';

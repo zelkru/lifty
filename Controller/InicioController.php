@@ -1,9 +1,11 @@
 <?php
+// Registro, inicio de sesión, recuperación y cierre de sesión
 include_once __DIR__ . '/../Model/InicioModel.php';
 include_once __DIR__ . '/ConfigController.php';
 
 const LARGO_MINIMO_CONTRASENNA = 8;
 
+// Mínimo 8 caracteres, con letras y números
 function ValidarContrasenna($contrasenna)
 {
     return strlen($contrasenna) >= LARGO_MINIMO_CONTRASENNA
@@ -11,6 +13,7 @@ function ValidarContrasenna($contrasenna)
         && preg_match('/\d/', $contrasenna);
 }
 
+// Al registrarse se revisan los datos, se crea la cuenta y se manda la bienvenida
 if (isset($_POST['btnRegistro'])) {
     $nombre = LeerTexto('txtNombre');
     $apellido1 = LeerTexto('txtApellido1');
@@ -53,6 +56,7 @@ if (isset($_POST['btnRegistro'])) {
     }
 }
 
+// Al iniciar sesión se revisa la contraseña y se guardan los datos en la sesión
 if (isset($_POST['btnInicioSesion'])) {
     $correoElectronico = strtolower(LeerTexto('txtCorreoElectronico'));
     $contrasenna = $_POST['txtContrasenna'] ?? '';
@@ -74,6 +78,7 @@ if (isset($_POST['btnInicioSesion'])) {
     $_POST['mensaje'] = 'Correo o contraseña incorrectos, o la cuenta está inactiva.';
 }
 
+// Para recuperar se manda una contraseña temporal. El aviso es el mismo exista o no el correo
 if (isset($_POST['btnRecuperarContrasenna'])) {
     $correoElectronico = strtolower(LeerTexto('txtCorreoElectronico'));
 
@@ -92,6 +97,7 @@ if (isset($_POST['btnRecuperarContrasenna'])) {
     Redirigir('login.php');
 }
 
+// Cerrar sesión
 if (isset($_POST['btnCerrarSesion'])) {
     session_destroy();
     session_start();

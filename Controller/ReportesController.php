@@ -1,12 +1,15 @@
 <?php
+// Los números del panel y los reportes
 include_once __DIR__ . '/../Model/ReportesModel.php';
 include_once __DIR__ . '/ConfigController.php';
 
+// Totales del sistema
 function ConsultarResumen()
 {
     return ConsultarResumenModel();
 }
 
+// Arma las tarjetas del panel
 function ConsultarTarjetasResumen()
 {
     $resumen = ConsultarResumen();
@@ -20,11 +23,13 @@ function ConsultarTarjetasResumen()
     ];
 }
 
+// Pedidos por estado
 function ReportePedidosPorEstado()
 {
     return ReportePedidosPorEstadoModel();
 }
 
+// Productos con 5 unidades o menos
 function ReporteStockBajo()
 {
     return ReporteStockBajoModel(UMBRAL_STOCK_BAJO);

@@ -7,6 +7,7 @@ include_once __DIR__ . '/ConfigController.php';
 
 // ---------- Consultas ----------
 
+// Arma el carrito con los precios, el IVA y el envío
 function ConsultarCarrito()
 {
     $lineas = [];
@@ -32,21 +33,25 @@ function ConsultarCarrito()
     return ['Lineas' => $lineas, 'Subtotal' => $subtotal, 'Impuesto' => $impuesto, 'Envio' => $envio, 'Total' => $subtotal + $impuesto + $envio];
 }
 
+// Métodos de pago que se pueden usar
 function ConsultarMetodosPagoActivos()
 {
     return ConsultarMetodosPagoModel(1);
 }
 
+// Direcciones del cliente
 function ConsultarDireccionesCliente()
 {
     return ConsultarDireccionesModel($_SESSION['ConsecutivoUsuario']);
 }
 
+// Revisa si el método es SINPE
 function EsMetodoSinpe($nombreMetodo)
 {
     return stripos($nombreMetodo, 'SINPE') !== false;
 }
 
+// Busca el método que se escogió
 function ConsultarMetodoPagoActivo($consecutivo)
 {
     foreach (ConsultarMetodosPagoActivos() as $metodo) {
@@ -59,6 +64,7 @@ function ConsultarMetodoPagoActivo($consecutivo)
 
 // ---------- Pago simulado ----------
 
+// Revisa los datos de la tarjeta o del SINPE
 function ValidarPagoSimulado($nombreMetodo)
 {
     if (EsMetodoSinpe($nombreMetodo)) {
@@ -86,6 +92,7 @@ function ValidarPagoSimulado($nombreMetodo)
     return '';
 }
 
+// Cobra el pedido y manda el correo
 function ProcesarPagoPedido($consecutivoPedido)
 {
     if (!PagarPedidoModel($consecutivoPedido, $_SESSION['ConsecutivoUsuario'])) {
@@ -103,7 +110,7 @@ function ProcesarPagoPedido($consecutivoPedido)
 
 // ---------- Carrito ----------
 
-// El detalle de producto envía ajax=1 y recibe JSON; sin JavaScript se redirige como siempre.
+// Desde la pantalla del producto se responde sin recargar la página
 function ResponderCarrito($mensaje, $tipo, $retorno)
 {
     if (LeerTexto('ajax') == '1') {
@@ -117,6 +124,7 @@ function ResponderCarrito($mensaje, $tipo, $retorno)
     Redirigir($retorno);
 }
 
+// Para agregar hay que ser cliente y que haya stock
 if (isset($_POST['btnAgregarCarrito'])) {
     $variante = LeerEntero('txtVariante');
     $cantidad = LeerEntero('txtCantidad');
@@ -144,6 +152,7 @@ if (isset($_POST['btnAgregarCarrito'])) {
     }
 }
 
+// Cambia la cantidad, y si queda en cero se quita
 if (isset($_POST['btnActualizarCarrito'])) {
     $variante = LeerEntero('txtVariante');
     $cantidad = LeerEntero('txtCantidad');
@@ -167,6 +176,7 @@ if (isset($_POST['btnActualizarCarrito'])) {
     Redirigir('cart.php');
 }
 
+// Quita un producto
 if (isset($_POST['btnQuitarCarrito'])) {
     unset($_SESSION['Carrito'][LeerEntero('txtVariante')]);
     AsignarMensaje('Se quitó el producto del carrito.');
@@ -175,6 +185,7 @@ if (isset($_POST['btnQuitarCarrito'])) {
 
 // ---------- Compra ----------
 
+// Al confirmar se revisa todo, se crea el pedido y se cobra
 if (isset($_POST['btnConfirmarCompra'])) {
     ValidarCliente();
 
@@ -240,6 +251,7 @@ if (isset($_POST['btnConfirmarCompra'])) {
     Redirigir('order.php?id=' . $consecutivoPedido);
 }
 
+// Para pagar un pedido que quedó pendiente
 if (isset($_POST['btnPagarPedido'])) {
     ValidarCliente();
 

@@ -6,6 +6,7 @@ include_once __DIR__ . '/ConfigController.php';
 
 // ---------- Estados ----------
 
+// Trae los estados de pedido
 function ConsultarEstadosPedido()
 {
     static $estados = null;
@@ -16,6 +17,7 @@ function ConsultarEstadosPedido()
     return $estados;
 }
 
+// Dice a cuáles estados puede pasar un pedido
 function TransicionesPedido($estadoActual)
 {
     $transiciones = [
@@ -29,6 +31,7 @@ function TransicionesPedido($estadoActual)
     return array_values(array_intersect(ConsultarEstadosPedido(), $transiciones[$estadoActual] ?? []));
 }
 
+// El color de cada estado
 function ClaseEstadoPedido($estado)
 {
     $clases = ['Pendiente' => 'warning', 'Pagado' => 'info', 'Enviado' => 'primary', 'Entregado' => 'success', 'Cancelado' => 'danger'];
@@ -37,16 +40,19 @@ function ClaseEstadoPedido($estado)
 
 // ---------- Consultas ----------
 
+// Nombres de los métodos para el filtro
 function ConsultarNombresMetodosPago()
 {
     return array_column(ConsultarMetodosPagoModel(0), 'Nombre');
 }
 
+// El administrador ve todos y el cliente solo los suyos
 function ConsultarPedidos()
 {
     return ConsultarPedidosModel(EsAdministrador() ? 0 : $_SESSION['ConsecutivoUsuario']);
 }
 
+// El cliente puede filtrar sus pedidos por estado
 function ConsultarPedidosPorEstado($estado)
 {
     $pedidos = ConsultarPedidos();
@@ -56,6 +62,7 @@ function ConsultarPedidosPorEstado($estado)
     return array_filter($pedidos, function ($pedidoActual) use ($estado) { return $pedidoActual['EstadoPedido'] == $estado; });
 }
 
+// Un cliente no puede ver el pedido de otro
 function ConsultarPedido($consecutivo)
 {
     $pedido = ConsultarPedidoModel($consecutivo);
@@ -66,6 +73,7 @@ function ConsultarPedido($consecutivo)
     return null;
 }
 
+// Productos del pedido
 function ConsultarDetallePedido($consecutivo)
 {
     return ConsultarDetallePedidoModel($consecutivo);
@@ -73,6 +81,7 @@ function ConsultarDetallePedido($consecutivo)
 
 // ---------- Acciones del administrador ----------
 
+// Cambia el estado, si ese cambio se permite
 if (isset($_POST['btnCambiarEstadoPedido'])) {
     ValidarAdmin();
 

@@ -69,6 +69,7 @@ lifty/
 - Carpetas: un módulo por carpeta en `View/`, con su `Controller/XController.php` y
   `Model/XModel.php`.
 - Funciones en PascalCase: `ConsultarUsuarioModel`, `RegistrarProductoModel`. Las del Model
+    ├── layoutTienda.php    Encabezado, pie y tarjetas de la tienda
   terminan en `Model`.
 - Procedimientos almacenados con prefijo `sp`, tablas con prefijo `t`, llave primaria
   `Consecutivo`, borrado lógico con la tabla `testado` (llave `ConsecutivoEstado`).

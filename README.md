@@ -61,7 +61,7 @@ lifty/
     ├── layoutInterno.php   Layout con menú lateral (según el rol)
     ├── Inicio/ Personal/ Catalogo/ Inventario/ Pedidos/ Reportes/
     ├── Template/           Plantillas de correo
-    └── assets/             css, js y fonts
+    └── assets/             css y js propios; libs/ contiene la plantilla
 ```
 
 ## Estándar de programación

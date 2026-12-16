@@ -68,7 +68,7 @@ function IncludeCSS($titulo = 'Lifty - Suplementos deportivos')
             <link rel="preconnect" href="https://fonts.googleapis.com">
             <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap">
-            <link rel="stylesheet" href="../assets/css/main.css">
+            <link rel="stylesheet" href="../assets/libs/plantilla/css/main.css">
             <link rel="stylesheet" href="../' . Version('assets/css/lifty.css') . '">
             ' . $tienda . '
         </head>
@@ -342,7 +342,7 @@ function IncludeJS()
         <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.21.0/dist/jquery.validate.min.js"></script>
         <script src="../assets/js/validacion.js"></script>' . (UsaTienda() ? '' : '
         <script src="../' . Version('assets/js/tablas.js') . '"></script>') . '
-        <script type="module" src="../assets/js/main.js"></script>' . (UsaTienda() ? '
+        <script type="module" src="../assets/libs/plantilla/js/main.js"></script>' . (UsaTienda() ? '
         <script src="../' . Version('assets/js/tienda.js') . '"></script>' : '') . '
     ';
 }

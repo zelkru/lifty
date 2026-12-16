@@ -28,7 +28,7 @@ function ConsultarFiltrosMarcas()
 function ConsultarProductoPublico($consecutivo)
 {
     $producto = ConsultarProductoModel($consecutivo);
-    return ($producto && $producto['Estado'] == 1) ? $producto : null;
+    return ($producto && $producto['Estado'] == 1 && $producto['Visible'] == 1) ? $producto : null;
 }
 
 function ConsultarVariantesPublicas($consecutivoProducto)

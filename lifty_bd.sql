@@ -647,7 +647,8 @@ CREATE PROCEDURE spConsultarProducto(pConsecutivo int)
 BEGIN
 	SELECT P.Consecutivo, P.Nombre, P.Descripcion, P.Imagen, IF(P.ConsecutivoEstado = 1,1,0) AS Estado, P.Destacado,
 		   P.ConsecutivoCategoria, C.Nombre AS NombreCategoria,
-		   P.ConsecutivoMarca, M.Nombre AS NombreMarca
+		   P.ConsecutivoMarca, M.Nombre AS NombreMarca,
+		   IF(C.ConsecutivoEstado = 1 AND M.ConsecutivoEstado = 1,1,0) AS Visible
 	FROM   tproducto P
 	INNER JOIN tcategoria C ON P.ConsecutivoCategoria = C.Consecutivo
 	INNER JOIN tmarca M ON P.ConsecutivoMarca = M.Consecutivo
@@ -691,9 +692,11 @@ DROP PROCEDURE IF EXISTS spConsultarVariante;;
 CREATE PROCEDURE spConsultarVariante(pConsecutivo int)
 BEGIN
 	SELECT V.Consecutivo, V.ConsecutivoProducto, V.Sku, V.Presentacion, V.Precio, V.Stock, IF(V.ConsecutivoEstado = 1,1,0) AS Estado,
-		   P.Nombre AS NombreProducto, P.Imagen, IF(P.ConsecutivoEstado = 1,1,0) AS EstadoProducto
+		   P.Nombre AS NombreProducto, P.Imagen, IF(P.ConsecutivoEstado = 1 AND C.ConsecutivoEstado = 1 AND M.ConsecutivoEstado = 1,1,0) AS EstadoProducto
 	FROM   tvariante V
 	INNER JOIN tproducto P ON V.ConsecutivoProducto = P.Consecutivo
+	INNER JOIN tcategoria C ON P.ConsecutivoCategoria = C.Consecutivo
+	INNER JOIN tmarca M ON P.ConsecutivoMarca = M.Consecutivo
 	WHERE  V.Consecutivo = pConsecutivo;
 END;;
 
@@ -762,12 +765,15 @@ BEGIN
 	START TRANSACTION;
 
 	SELECT COUNT(*) INTO vPendiente FROM tpedido
-	WHERE Consecutivo = pConsecutivo AND ConsecutivoUsuario = pConsecutivoUsuario AND ConsecutivoEstado = 3;
+	WHERE Consecutivo = pConsecutivo AND ConsecutivoUsuario = pConsecutivoUsuario AND ConsecutivoEstado = 3
+	FOR UPDATE;
 
 	SELECT COUNT(*) INTO vFaltantes
 	FROM   tdetallepedido D
 	INNER JOIN tvariante V ON D.ConsecutivoVariante = V.Consecutivo
-	WHERE  D.ConsecutivoPedido = pConsecutivo AND (V.Stock < D.Cantidad OR V.ConsecutivoEstado = 2);
+	INNER JOIN tproducto P ON V.ConsecutivoProducto = P.Consecutivo
+	WHERE  D.ConsecutivoPedido = pConsecutivo AND (V.Stock < D.Cantidad OR V.ConsecutivoEstado = 2 OR P.ConsecutivoEstado = 2)
+	FOR UPDATE;
 
 	IF vPendiente = 1 AND vFaltantes = 0 THEN
 		UPDATE tvariante V

@@ -14,6 +14,7 @@ function IncludeCSS($titulo = 'Lifty - Suplementos deportivos')
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap">
             <link rel="stylesheet" href="../assets/libs/plantilla/css/main.css">
             <link rel="stylesheet" href="../assets/css/lifty.css?v=' . filemtime(__DIR__ . '/assets/css/lifty.css') . '">
+            <link rel="stylesheet" href="../assets/css/acceso.css?v=' . filemtime(__DIR__ . '/assets/css/acceso.css') . '">
         </head>
     ';
 }

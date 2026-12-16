@@ -192,7 +192,8 @@ function IncludeJS()
         <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.21.0/dist/jquery.validate.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        <script src="../assets/js/validacion.js"></script>' . (UsaTienda() ? '' : '
+        <script src="../assets/js/validacion.js"></script>
+        <script src="../assets/js/general.js"></script>' . (UsaTienda() ? '' : '
         <script src="../' . Version('assets/js/tablas.js') . '"></script>') . '
         <script type="module" src="../assets/libs/plantilla/js/main.js"></script>' . (UsaTienda() ? '
         <script src="../' . Version('assets/js/tienda.js') . '"></script>' : '') . '

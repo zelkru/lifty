@@ -1,6 +1,8 @@
 <?php
+// Registro, pago, consulta y estado de los pedidos
 include_once __DIR__ . '/ConfigModel.php';
 
+// Guarda el pedido y sus líneas en una transacción: o se guarda todo o nada
 function RegistrarPedidoModel($consecutivoUsuario, $consecutivoDireccion, $consecutivoMetodoPago, $subtotal, $impuesto, $costoEnvio, $total, $lineas)
 {
     $context = null;
@@ -33,6 +35,7 @@ function RegistrarPedidoModel($consecutivoUsuario, $consecutivoDireccion, $conse
     }
 }
 
+// Marca el pedido como Pagado y descuenta el stock
 function PagarPedidoModel($consecutivoPedido, $consecutivoUsuario)
 {
     try {
@@ -47,6 +50,7 @@ function PagarPedidoModel($consecutivoPedido, $consecutivoUsuario)
     }
 }
 
+// Pedidos de un cliente; con 0 devuelve los de todos
 function ConsultarPedidosModel($consecutivoUsuario)
 {
     try {
@@ -61,6 +65,7 @@ function ConsultarPedidosModel($consecutivoUsuario)
     }
 }
 
+// Datos generales de un pedido con su dirección
 function ConsultarPedidoModel($consecutivo)
 {
     try {
@@ -75,6 +80,7 @@ function ConsultarPedidoModel($consecutivo)
     }
 }
 
+// Productos incluidos en un pedido
 function ConsultarDetallePedidoModel($consecutivoPedido)
 {
     try {
@@ -89,6 +95,7 @@ function ConsultarDetallePedidoModel($consecutivoPedido)
     }
 }
 
+// Cambia el estado; al cancelar se devuelve el stock
 function ActualizarEstadoPedidoModel($consecutivo, $estadoPedido)
 {
     try {

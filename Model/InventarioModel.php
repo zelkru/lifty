@@ -1,6 +1,8 @@
 <?php
+// Categorías, marcas, métodos de pago, productos, presentaciones y catálogo
 include_once __DIR__ . '/ConfigModel.php';
 
+// Lista las categorías, todas o solo las activas
 function ConsultarCategoriasModel($soloActivas)
 {
     try {
@@ -15,6 +17,7 @@ function ConsultarCategoriasModel($soloActivas)
     }
 }
 
+// Crea una categoría; devuelve -1 si el nombre ya existe
 function RegistrarCategoriaModel($nombre, $descripcion)
 {
     try {
@@ -32,6 +35,7 @@ function RegistrarCategoriaModel($nombre, $descripcion)
     }
 }
 
+// Cambia nombre, descripción y estado de una categoría
 function ActualizarCategoriaModel($consecutivo, $nombre, $descripcion, $estado)
 {
     try {
@@ -49,6 +53,7 @@ function ActualizarCategoriaModel($consecutivo, $nombre, $descripcion, $estado)
     }
 }
 
+// Lista las marcas, todas o solo las activas
 function ConsultarMarcasModel($soloActivas)
 {
     try {
@@ -63,6 +68,7 @@ function ConsultarMarcasModel($soloActivas)
     }
 }
 
+// Crea una marca; devuelve -1 si el nombre ya existe
 function RegistrarMarcaModel($nombre, $descripcion)
 {
     try {
@@ -80,6 +86,7 @@ function RegistrarMarcaModel($nombre, $descripcion)
     }
 }
 
+// Cambia nombre, descripción y estado de una marca
 function ActualizarMarcaModel($consecutivo, $nombre, $descripcion, $estado)
 {
     try {
@@ -97,6 +104,7 @@ function ActualizarMarcaModel($consecutivo, $nombre, $descripcion, $estado)
     }
 }
 
+// Lista los métodos de pago, todos o solo los activos
 function ConsultarMetodosPagoModel($soloActivos)
 {
     try {
@@ -111,6 +119,7 @@ function ConsultarMetodosPagoModel($soloActivos)
     }
 }
 
+// Activa o inactiva un método de pago
 function ActualizarEstadoMetodoPagoModel($consecutivo, $estado)
 {
     try {
@@ -125,6 +134,7 @@ function ActualizarEstadoMetodoPagoModel($consecutivo, $estado)
     }
 }
 
+// Todos los productos con su stock y precio mínimo, para el inventario
 function ConsultarProductosAdminModel()
 {
     try {
@@ -139,6 +149,7 @@ function ConsultarProductosAdminModel()
     }
 }
 
+// Datos de un producto con su categoría y marca
 function ConsultarProductoModel($consecutivo)
 {
     try {
@@ -153,6 +164,7 @@ function ConsultarProductoModel($consecutivo)
     }
 }
 
+// Crea un producto y devuelve su consecutivo
 function RegistrarProductoModel($categoria, $marca, $nombre, $descripcion, $imagen)
 {
     try {
@@ -167,6 +179,7 @@ function RegistrarProductoModel($categoria, $marca, $nombre, $descripcion, $imag
     }
 }
 
+// Actualiza un producto, su estado y si es el destacado
 function ActualizarProductoModel($consecutivo, $categoria, $marca, $nombre, $descripcion, $imagen, $estado, $destacado)
 {
     try {
@@ -182,6 +195,7 @@ function ActualizarProductoModel($consecutivo, $categoria, $marca, $nombre, $des
     }
 }
 
+// Presentaciones de un producto, todas o solo las activas
 function ConsultarVariantesModel($consecutivoProducto, $soloActivas)
 {
     try {
@@ -196,6 +210,7 @@ function ConsultarVariantesModel($consecutivoProducto, $soloActivas)
     }
 }
 
+// Una presentación con su precio, stock y producto
 function ConsultarVarianteModel($consecutivo)
 {
     try {
@@ -210,6 +225,7 @@ function ConsultarVarianteModel($consecutivo)
     }
 }
 
+// Crea una presentación; devuelve -1 si el SKU ya existe
 function RegistrarVarianteModel($consecutivoProducto, $sku, $presentacion, $precio, $stock)
 {
     try {
@@ -228,6 +244,7 @@ function RegistrarVarianteModel($consecutivoProducto, $sku, $presentacion, $prec
     }
 }
 
+// Actualiza precio, stock y datos de una presentación
 function ActualizarVarianteModel($consecutivo, $sku, $presentacion, $precio, $stock, $estado)
 {
     try {
@@ -246,6 +263,7 @@ function ActualizarVarianteModel($consecutivo, $sku, $presentacion, $precio, $st
     }
 }
 
+// Productos visibles según categoría, marca y búsqueda, por páginas
 function ConsultarCatalogoModel($categoria, $marca, $busqueda, $limite = 12, $desplazamiento = 0)
 {
     try {
@@ -260,6 +278,7 @@ function ConsultarCatalogoModel($categoria, $marca, $busqueda, $limite = 12, $de
     }
 }
 
+// Total de productos del filtro, para calcular las páginas
 function ContarCatalogoModel($categoria, $marca, $busqueda)
 {
     try {

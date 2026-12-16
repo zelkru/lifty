@@ -11,7 +11,8 @@ services:
       context: .
       dockerfile_inline: |
         FROM php:apache
-        RUN docker-php-ext-install mysqli
+        RUN apt-get update && apt-get install -y libonig-dev && rm -rf /var/lib/apt/lists/*
+        RUN docker-php-ext-install mysqli mbstring
     ports:
       - "127.0.0.1:${WEB_PORT:-8090}:80"
     volumes:
@@ -28,6 +29,8 @@ services:
 
   db:
     image: mysql:latest
+    # Las fechas de los pedidos se guardan con la hora de Costa Rica
+    command: --default-time-zone=-06:00
     # Base local sin contraseña, igual que XAMPP. No se publica ningún puerto.
     environment:
       MYSQL_ALLOW_EMPTY_PASSWORD: "yes"

@@ -5,37 +5,31 @@ include_once __DIR__ . '/ConfigController.php';
 
 // ---------- Consultas ----------
 
-// Trae los productos para la tabla del inventario
 function ConsultarProductosAdmin()
 {
     return ConsultarProductosAdminModel();
 }
 
-// Trae un producto
 function ConsultarProducto($consecutivo)
 {
     return ConsultarProductoModel($consecutivo);
 }
 
-// Trae las presentaciones de un producto
 function ConsultarVariantes($consecutivoProducto, $soloActivas = false)
 {
     return ConsultarVariantesModel($consecutivoProducto, $soloActivas ? 1 : 0);
 }
 
-// Trae las categorías para las tablas y las listas
 function ConsultarCategorias($soloActivas = false)
 {
     return ConsultarCategoriasModel($soloActivas ? 1 : 0);
 }
 
-// Trae las marcas para las tablas y las listas
 function ConsultarMarcas($soloActivas = false)
 {
     return ConsultarMarcasModel($soloActivas ? 1 : 0);
 }
 
-// Trae los métodos de pago
 function ConsultarMetodosPago($soloActivos = false)
 {
     return ConsultarMetodosPagoModel($soloActivos ? 1 : 0);
@@ -43,7 +37,6 @@ function ConsultarMetodosPago($soloActivos = false)
 
 // ---------- Validaciones ----------
 
-// Lee los datos del producto que vienen del formulario
 function LeerProducto()
 {
     return [
@@ -52,20 +45,17 @@ function LeerProducto()
     ];
 }
 
-// Revisa que el producto venga completo
 function ProductoValido($datosProducto)
 {
     return $datosProducto[0] > 0 && $datosProducto[1] > 0 && $datosProducto[2] != '' && mb_strlen($datosProducto[2]) <= 100 && $datosProducto[3] != ''
         && ($datosProducto[4] == '' || filter_var($datosProducto[4], FILTER_VALIDATE_URL) || preg_match('/^[\w.\- ]+\.(png|jpe?g|webp|avif|gif)$/i', $datosProducto[4]));
 }
 
-// Lee los datos de la presentación
 function LeerVariante()
 {
     return [LeerTexto('txtSku'), LeerTexto('txtPresentacion'), LeerTexto('txtPrecio'), LeerTexto('txtStock')];
 }
 
-// Revisa SKU, nombre, precio mayor a cero y stock en números enteros
 function VarianteValida($datosVariante)
 {
     return $datosVariante[0] != '' && mb_strlen($datosVariante[0]) <= 30 && $datosVariante[1] != '' && mb_strlen($datosVariante[1]) <= 100
@@ -75,7 +65,6 @@ function VarianteValida($datosVariante)
 
 // ---------- Productos ----------
 
-// Crea el producto y pasa a agregarle presentaciones
 if (isset($_POST['btnRegistrarProducto'])) {
     ValidarAccionAdmin();
     $datosProducto = LeerProducto();
@@ -96,7 +85,6 @@ if (isset($_POST['btnRegistrarProducto'])) {
     Redirigir('inventory.php');
 }
 
-// Edita el producto
 if (isset($_POST['btnActualizarProducto'])) {
     ValidarAccionAdmin();
     $datosProducto = LeerProducto();
@@ -120,7 +108,6 @@ if (isset($_POST['btnActualizarProducto'])) {
 
 // ---------- Presentaciones ----------
 
-// Agrega una presentación
 if (isset($_POST['btnRegistrarVariante'])) {
     ValidarAccionAdmin();
     $producto = LeerEntero('txtProducto');
@@ -146,7 +133,6 @@ if (isset($_POST['btnRegistrarVariante'])) {
     Redirigir('variants.php?id=' . $producto);
 }
 
-// Edita una presentación
 if (isset($_POST['btnActualizarVariante'])) {
     ValidarAccionAdmin();
     $producto = LeerEntero('txtProducto');
@@ -205,17 +191,14 @@ function GuardarMaestro($tipo, $registrar, $actualizar)
     Redirigir('catalogs.php');
 }
 
-// Guarda una categoría
 if (isset($_POST['btnGuardarCategoria'])) {
     GuardarMaestro('una categoría', 'RegistrarCategoriaModel', 'ActualizarCategoriaModel');
 }
 
-// Guarda una marca
 if (isset($_POST['btnGuardarMarca'])) {
     GuardarMaestro('una marca', 'RegistrarMarcaModel', 'ActualizarMarcaModel');
 }
 
-// Activa o inactiva un método de pago
 if (isset($_POST['btnCambiarEstadoMetodoPago'])) {
     ValidarAccionAdmin();
     $estado = LeerEntero('txtEstado') == 1 ? 1 : 0;

@@ -22,13 +22,11 @@ const ROL_ADMINISTRADOR = 2;
 
 // ---------- Mensajes y formato ----------
 
-// Guarda el aviso que se va a mostrar
 function AsignarMensaje($texto, $tipo = 'success')
 {
     $_SESSION['Mensaje'] = ['Texto' => $texto, 'Tipo' => $tipo];
 }
 
-// Muestra el aviso y lo borra para que no salga otra vez
 function MostrarMensaje()
 {
     if (isset($_SESSION['Mensaje'])) {
@@ -51,7 +49,6 @@ function OpcionesEstado()
     }
 }
 
-// Manda a otra página
 function Redirigir($url)
 {
     header('Location: ' . $url);
@@ -64,7 +61,6 @@ function Texto($valor)
     return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 }
 
-// Pone el monto en colones
 function Dinero($valor)
 {
     return '₡' . number_format((float) $valor, 0, ',', '.');
@@ -72,13 +68,11 @@ function Dinero($valor)
 
 // ---------- Lectura de formularios ----------
 
-// Lee un texto del formulario
 function LeerTexto($clave)
 {
     return isset($_POST[$clave]) ? trim((string) $_POST[$clave]) : '';
 }
 
-// Lee un número del formulario
 function LeerEntero($clave)
 {
     return isset($_POST[$clave]) ? (int) $_POST[$clave] : 0;
@@ -86,31 +80,26 @@ function LeerEntero($clave)
 
 // ---------- Sesión y permisos ----------
 
-// Revisa si hay alguien con sesión iniciada
 function EstaAutenticado()
 {
     return isset($_SESSION['ConsecutivoUsuario']);
 }
 
-// Revisa si es un administrador
 function EsAdministrador()
 {
     return EstaAutenticado() && $_SESSION['ConsecutivoRol'] == ROL_ADMINISTRADOR;
 }
 
-// Revisa si es un cliente
 function EsCliente()
 {
     return EstaAutenticado() && $_SESSION['ConsecutivoRol'] == ROL_CLIENTE;
 }
 
-// Manda a cada rol a su página de inicio
 function PaginaInicioRol()
 {
     return EsAdministrador() ? '../Inicio/home.php' : '../Catalogo/home.php';
 }
 
-// Manda al inicio de sesión a quien no ha entrado
 function ValidarSesion()
 {
     if (!EstaAutenticado()) {
@@ -118,7 +107,6 @@ function ValidarSesion()
     }
 }
 
-// Bloquea la página si no es administrador
 function ValidarAdmin()
 {
     ValidarSesion();
@@ -128,7 +116,6 @@ function ValidarAdmin()
     }
 }
 
-// Bloquea la página si no es cliente
 function ValidarCliente()
 {
     ValidarSesion();
@@ -195,7 +182,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && EstaAutenticado()) {
 
 // ---------- Contraseña temporal y correo ----------
 
-// Crea la contraseña temporal de 8 caracteres
 function GenerarContrasennaTemporal()
 {
     $caracteres = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
@@ -210,7 +196,6 @@ function GenerarContrasennaTemporal()
     return preg_match('/[A-Za-z]/', $resultado) && preg_match('/\d/', $resultado) ? $resultado : GenerarContrasennaTemporal();
 }
 
-// Llena la plantilla del correo con los datos
 function ArmarPlantilla($archivo, $valores)
 {
     $plantilla = file_get_contents(__DIR__ . '/../View/Template/' . $archivo);

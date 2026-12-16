@@ -5,7 +5,6 @@ include_once __DIR__ . '/ConfigController.php';
 
 const LARGO_MINIMO_CONTRASENNA = 8;
 
-// Mínimo 8 caracteres, con letras y números
 function ValidarContrasenna($contrasenna)
 {
     return strlen($contrasenna) >= LARGO_MINIMO_CONTRASENNA
@@ -13,7 +12,6 @@ function ValidarContrasenna($contrasenna)
         && preg_match('/\d/', $contrasenna);
 }
 
-// Registra: revisa los datos, crea la cuenta y manda la bienvenida
 if (isset($_POST['btnRegistro'])) {
     $nombre = LeerTexto('txtNombre');
     $apellido1 = LeerTexto('txtApellido1');
@@ -56,7 +54,6 @@ if (isset($_POST['btnRegistro'])) {
     }
 }
 
-// Inicia sesión: revisa la contraseña y guarda los datos en la sesión
 if (isset($_POST['btnInicioSesion'])) {
     $correoElectronico = strtolower(LeerTexto('txtCorreoElectronico'));
     $contrasenna = $_POST['txtContrasenna'] ?? '';
@@ -97,7 +94,6 @@ if (isset($_POST['btnRecuperarContrasenna'])) {
     Redirigir('login.php');
 }
 
-// Cerrar sesión
 if (isset($_POST['btnCerrarSesion'])) {
     session_destroy();
     session_start();

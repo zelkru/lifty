@@ -6,7 +6,6 @@ include_once __DIR__ . '/ConfigController.php';
 
 // ---------- Estados ----------
 
-// Trae los estados de pedido
 function ConsultarEstadosPedido()
 {
     static $estados = null;
@@ -31,7 +30,6 @@ function TransicionesPedido($estadoActual)
     return array_values(array_intersect(ConsultarEstadosPedido(), $transiciones[$estadoActual] ?? []));
 }
 
-// Escoge el color de cada estado
 function ClaseEstadoPedido($estado)
 {
     $clases = ['Pendiente' => 'warning', 'Pagado' => 'info', 'Enviado' => 'primary', 'Entregado' => 'success', 'Cancelado' => 'danger'];
@@ -40,19 +38,16 @@ function ClaseEstadoPedido($estado)
 
 // ---------- Consultas ----------
 
-// Trae los nombres de los métodos para el filtro
 function ConsultarNombresMetodosPago()
 {
     return array_column(ConsultarMetodosPagoModel(0), 'Nombre');
 }
 
-// Trae los pedidos: todos para el administrador, solo los propios para el cliente
 function ConsultarPedidos()
 {
     return ConsultarPedidosModel(EsAdministrador() ? 0 : $_SESSION['ConsecutivoUsuario']);
 }
 
-// Filtra por estado los pedidos del cliente
 function ConsultarPedidosPorEstado($estado)
 {
     $pedidos = ConsultarPedidos();
@@ -73,7 +68,6 @@ function ConsultarPedido($consecutivo)
     return null;
 }
 
-// Trae los productos del pedido
 function ConsultarDetallePedido($consecutivo)
 {
     return ConsultarDetallePedidoModel($consecutivo);
@@ -81,7 +75,6 @@ function ConsultarDetallePedido($consecutivo)
 
 // ---------- Acciones del administrador ----------
 
-// Cambia el estado, si ese cambio se permite
 if (isset($_POST['btnCambiarEstadoPedido'])) {
     ValidarAdmin();
 

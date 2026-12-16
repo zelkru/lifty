@@ -9,31 +9,26 @@ ValidarSesion();
 
 // ---------- Consultas ----------
 
-// Trae los datos de quien tiene la sesión
 function ConsultarUsuario()
 {
     return ConsultarUsuarioModel($_SESSION['ConsecutivoUsuario']);
 }
 
-// Trae las provincias para la lista
 function ConsultarProvincias()
 {
     return ConsultarProvinciasModel();
 }
 
-// Trae las direcciones de quien tiene la sesión
 function ConsultarDirecciones()
 {
     return ConsultarDireccionesModel($_SESSION['ConsecutivoUsuario']);
 }
 
-// Trae los usuarios para la tabla
 function ConsultarUsuarios()
 {
     return ConsultarUsuariosModel();
 }
 
-// Trae los roles para la lista
 function ConsultarRoles()
 {
     return ConsultarRolesModel();
@@ -41,19 +36,16 @@ function ConsultarRoles()
 
 // ---------- Validaciones ----------
 
-// Revisa nombre, apellido, correo y teléfono
 function DatosPersonalesValidos($nombre, $apellido1, $correoElectronico, $telefono)
 {
     return $nombre != '' && $apellido1 != '' && filter_var($correoElectronico, FILTER_VALIDATE_EMAIL) && preg_match('/^[0-9]{8}$/', $telefono);
 }
 
-// Lee la dirección que viene del formulario
 function LeerDireccion()
 {
     return [LeerEntero('txtProvincia'), LeerTexto('txtCanton'), LeerTexto('txtDistrito'), LeerTexto('txtDetalle'), LeerTexto('txtCodigoPostal')];
 }
 
-// Revisa que la dirección venga completa
 function DireccionValida($direccion)
 {
     return in_array($direccion[0], array_column(ConsultarProvinciasModel(), 'Consecutivo')) && $direccion[1] != '' && $direccion[2] != '' && $direccion[3] != '' && ($direccion[4] == '' || preg_match('/^[0-9]{4,10}$/', $direccion[4]));
@@ -61,7 +53,6 @@ function DireccionValida($direccion)
 
 // ---------- Mi cuenta ----------
 
-// Guarda los datos de la cuenta
 if (isset($_POST['btnCambiarDatosCuenta'])) {
     $nombre = LeerTexto('txtNombre');
     $apellido1 = LeerTexto('txtApellido1');
@@ -91,7 +82,6 @@ if (isset($_POST['btnCambiarDatosCuenta'])) {
     Redirigir('account.php');
 }
 
-// Cambia la contraseña, pidiendo la actual
 if (isset($_POST['btnCambiarContrasenna'])) {
     $contrasennaActual = $_POST['txtContrasennaActual'] ?? '';
     $contrasennaNueva = $_POST['txtContrasennaNueva'] ?? '';
@@ -121,7 +111,6 @@ if (isset($_POST['btnCambiarContrasenna'])) {
 
 // ---------- Direcciones de entrega ----------
 
-// Agrega una dirección
 if (isset($_POST['btnRegistrarDireccion'])) {
     $direccion = LeerDireccion();
 
@@ -138,7 +127,6 @@ if (isset($_POST['btnRegistrarDireccion'])) {
     Redirigir('account.php');
 }
 
-// Edita una dirección
 if (isset($_POST['btnActualizarDireccion'])) {
     $direccion = LeerDireccion();
 
@@ -155,7 +143,6 @@ if (isset($_POST['btnActualizarDireccion'])) {
     Redirigir('account.php');
 }
 
-// Elimina una dirección de la cuenta
 if (isset($_POST['btnInactivarDireccion'])) {
     if (InactivarDireccionModel(LeerEntero('txtConsecutivo'), $_SESSION['ConsecutivoUsuario'])) {
         AsignarMensaje('La dirección se ha eliminado de su cuenta.');
@@ -235,7 +222,6 @@ if (isset($_POST['btnGuardarUsuario'])) {
     Redirigir('users.php');
 }
 
-// Activa o inactiva un usuario
 if (isset($_POST['btnCambiarEstadoUsuario'])) {
     ValidarAccionAdmin();
 

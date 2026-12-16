@@ -41,8 +41,25 @@ docker compose up -d
 ```
 
 Abrir <http://localhost:8090/lifty>. Levanta PHP con Apache y su propia MySQL, y carga
-`lifty_bd.sql` en el primer arranque. Para reiniciar los datos: `docker compose down -v`.
-Si el puerto 8090 está ocupado, use la variable `WEB_PORT`.
+`lifty_bd.sql` en el primer arranque. Si el puerto 8090 está ocupado, use la variable `WEB_PORT`.
+
+### Reiniciar desde cero
+
+Desde la carpeta `lifty`, en este orden:
+
+```
+docker compose down -v
+```
+
+```
+docker compose up -d --wait
+```
+
+El primero borra la base de datos completa (usuarios registrados, direcciones, pedidos y
+cualquier cambio). El segundo la crea de nuevo y carga `lifty_bd.sql` automáticamente, así que
+quedan solo los datos de ejemplo. El código y el archivo `.env` no se tocan.
+
+Con XAMPP y MySQL Server se logra lo mismo volviendo a ejecutar `lifty_bd.sql` en Workbench.
 
 ## Usuarios de ejemplo
 
